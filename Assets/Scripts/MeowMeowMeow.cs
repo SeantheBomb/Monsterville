@@ -5,9 +5,13 @@ using UnityEngine;
 public class MeowMeowMeow : MonoBehaviour
 {
 
-    public GameObject crown;
+    public int coinsNeeded = 0;
 
-    public AudioClip clip;
+    public int unlockIndex = 0;
+
+    public GameObject prize;
+
+    public AudioClip successClip, failureClip;
 
     AudioSource audio;
 
@@ -22,11 +26,31 @@ public class MeowMeowMeow : MonoBehaviour
         {
             return;
         }
-        Instantiate(crown, transform.position, transform.rotation);
-        Destroy(gameObject);
+        if(other.TryGetComponent(out CollectGold collect) && collect.goldAmount < coinsNeeded)
+        {
+            audio.PlayOneShot(failureClip);
+            return;
+        }
+        if (prize != null)
+        {
+            GameObject spawn = Instantiate(prize, transform.position, transform.rotation);
+            if(spawn.TryGetComponent(out UnlockEgg egg) )
+            {
+                egg.index = unlockIndex;
+            }
+        }
+        //Destroy(gameObject);
+        if(TryGetComponent(out SpriteRenderer view))
+            view.enabled = false;
         other.GetComponent<KittykatHealth>().WinGame();
+        audio.PlayOneShot(successClip);
+        StartCoroutine(DelayShowWinScreen());
+    }
+
+    IEnumerator DelayShowWinScreen()
+    {
+        yield return new WaitForSeconds(1f);
         GameOverScreen.ShowWinScreen();
-        audio.PlayOneShot(clip);
     }
 
 }

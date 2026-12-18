@@ -141,6 +141,7 @@ GameObject:
   - component: {fileID: 2837104857485531207}
   - component: {fileID: 6100363996859038854}
   - component: {fileID: 7472965120180608283}
+  - component: {fileID: -5302233009170572735}
   m_Layer: 0
   m_Name: kitty
   m_TagString: Player
@@ -444,6 +445,19 @@ MonoBehaviour:
   view: {fileID: 695691808685181113}
   move: {fileID: 7878350319492529226}
   catalog: {fileID: 11400000, guid: 7369d5e7bae1ded47aac4ee0acdffc16, type: 2}
+--- !u!114 &-5302233009170572735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6578213609021148981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75fb33d990e35874fa795c2f45740098, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  goldAmount: 0
 --- !u!1 &9219548317205201597
 GameObject:
   m_ObjectHideFlags: 0

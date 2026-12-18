@@ -23,6 +23,12 @@ public class KittykatMove : MonoBehaviour
 
     bool isGrounded = false;
 
+    //-1 = looking left, 1 = looking right. Remembers the last direction we moved
+    public int facing = 1;
+
+    float moveX, forceY;
+    int frames;
+
 
     // Start is called before the first frame update
     void Start()
@@ -34,23 +40,29 @@ public class KittykatMove : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKey(KeyCode.LeftArrow) || leftButton.pressed)
+        if (Input.GetKey(KeyCode.LeftArrow) || leftButton.pressed || Input.GetKey(KeyCode.A))
         {
-            transform.position += Vector3.left * speed * Time.deltaTime;
+            moveX = speed;
+            facing = -1;
+            //transform.position += Vector3.left * speed * Time.deltaTime;
             //rb.MovePosition(rb.position + Vector2.left * speed * Time.deltaTime);
         }
-        if (Input.GetKey(KeyCode.RightArrow) || rightButton.pressed)
+        else if (Input.GetKey(KeyCode.RightArrow) || rightButton.pressed || Input.GetKey(KeyCode.D))
         {
-            transform.position += Vector3.right * speed * Time.deltaTime;
+            moveX = -speed;
+            facing = 1;
+            //transform.position += Vector3.right * speed * Time.deltaTime;
             //rb.MovePosition(rb.position + Vector2.right * speed * Time.deltaTime);
         }
+        else
+            moveX = 0;
 
-        if ((Input.GetKeyDown(KeyCode.UpArrow) || upButton.pressedThisFrame) && isGrounded)
+        if ((Input.GetKeyDown(KeyCode.UpArrow) || upButton.pressedThisFrame || Input.GetKeyDown(KeyCode.Space)) && isGrounded)
         {
-            rb.AddForce(Vector2.up * jumpForce * jumpMultiplier);
-            audio.PlayOneShot(meow);
+            //rb.AddForce(Vector2.up * jumpForce * jumpMultiplier);
+            forceY = jumpForce * jumpMultiplier;
+            if(meow)audio.PlayOneShot(meow);
         }
-        
 
     }
 
@@ -59,9 +71,17 @@ public class KittykatMove : MonoBehaviour
         RaycastHit2D[] hits = Physics2D.RaycastAll(transform.position, Vector2.down, 0.1f, LayerMask.NameToLayer("Floor"));
         isGrounded = hits.Length > 0;
 
+        rb.velocity = new Vector2(-moveX, rb.velocity.y);
+
+        if (forceY > 0)
+            rb.AddForce(Vector2.up * forceY);
+
+
         if ((Input.GetKey(KeyCode.UpArrow) == false && upButton.pressed == false) && !isGrounded)
         {
             rb.AddForce(Physics2D.gravity);
         }
+
+        forceY = 0;
     }
 }
