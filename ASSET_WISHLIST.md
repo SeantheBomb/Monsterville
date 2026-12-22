@@ -57,3 +57,15 @@ Used when the party heals between waves. 16x16, 5 frames at 0.06s each, a green 
 - Steven `Block` bubble as a separate effect, 32x32, 4-frame loop
 - Floor dust puff for landing and running, 16x16, 4 frames
 - Death pose for the Gems (they currently just vanish and respawn), 3 frames each
+
+## 9. Boss fight (level 1, mama centipede)
+The boss is built from your four sprites (head, mane, body segment, tail) and currently works. These would make it feel finished. Everything is 32 px = 1 unit and the pieces face LEFT.
+- **Head animation**, 32x32, 4 frames at 0.1s: `Idle` (mouth twitching), `Spit` (mouth opens wide, 3 frames, drawn as it fires acid), `Stunned` (eyes spiralling, 2 frames), `Hurt` (1 frame). Needs a tag per animation.
+- **Body segment**, 32x32, 4 frames at 0.08s, a walking loop for the little legs (they currently just squash and stretch), plus a **stunned** version with the legs curled up, 1 frame.
+- **Acid blob**, 16x16, 3 frames at 0.08s (wobbling), plus a **splat** effect, 24x24, 4 frames at 0.06s, for when it hits something. Currently a green circle.
+- **Telegraph effect** for the head before an attack, 32x32, 4 frames: a green glow gathering at the mouth.
+- **Stun stars** that circle its head, 16x16 star, 2 frames. Currently generated stars.
+- **Cover pillar**, 48x96, temple-style (a crystal pillar or the temple door pillar), plus a separate **roof** piece, 112x16. Currently flat pink blocks.
+- **Platform** art, 112x16 and 80x16, matching the temple (a bench, shelf or crates). Currently flat cream bars.
+- **Frozen freezer**: the freezer hitting the boss, a quick cold flash, 48x48, 4 frames.
+- **Victory pose** for the three Gems (listed in section 8), because this is where it plays.

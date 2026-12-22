@@ -86,6 +86,12 @@ public class CombatFeedback : MonoBehaviour
         Instance().Slash(center, size, direction, duration);
     }
 
+    //acid hitting something: a green splash
+    public static void Splat(Vector2 point)
+    {
+        Instance().Splash(point);
+    }
+
     //a puff of smoke. Stand-in for the poof animation until its art exists
     public static void Puff(Vector2 center)
     {
@@ -109,6 +115,16 @@ public class CombatFeedback : MonoBehaviour
         //a big star pops at the point of impact
         if (flash)
             Spawn(point, Vector2.zero, Color.white, 3f, 0.16f, 0f, SuStyle.StarSprite, 1.2f, 90f);
+    }
+
+    void Splash(Vector2 point)
+    {
+        for (int i = 0; i < 6; i++)
+        {
+            Vector2 velocity = new Vector2(Random.Range(-2.5f, 2.5f), Random.Range(0.5f, 3f));
+            Color c = Color.Lerp(new Color(0.55f, 1f, 0.3f), new Color(0.85f, 1f, 0.5f), Random.value);
+            Spawn(point, velocity, c, Random.Range(0.8f, 1.6f), Random.Range(0.25f, 0.45f), 9f, SuStyle.CircleSprite, 0.3f, 0f);
+        }
     }
 
     //Steven's bubble: a round pink shield that swells and pops

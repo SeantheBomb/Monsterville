@@ -237,26 +237,7 @@ public class WaveEncounter : MonoBehaviour
 
         //the banner: a ribbon that pops in with a star on each side
         if (Time.time < bannerUntil)
-        {
-            float age = bannerUntil - Time.time;
-            float sinceStart = bannerSeconds - age;
-            float pop = sinceStart < 0.25f ? Mathf.Lerp(0.5f, 1.12f, sinceStart / 0.25f) : Mathf.Lerp(1.12f, 1f, Mathf.Clamp01((sinceStart - 0.25f) / 0.15f));
-            float fade = Mathf.Clamp01(age * 2f);
-            //stay clear of the party panel on the left and the icon on the right
-            float room = Mathf.Clamp(W - 2f * margin, 300f, 640f);
-            float width = room * pop, height = 64f * pop;
-                        Rect ribbon = new Rect((W - width) * 0.5f, 122f - height * 0.5f, width, height);
-            Color body = Color.Lerp(bannerColor, SuStyle.Plum, 0.6f); body.a = 0.92f * fade;
-            Color edge = bannerColor; edge.a = fade;
-            SuStyle.OutlinedPill(ribbon, body, edge, 4f, height * 0.5f);
-            Color textColor = Color.Lerp(bannerColor, Color.white, 0.55f); textColor.a = fade;
-            //the lettering shrinks to fit between the stars
-            SuStyle.FitText(ribbon, bannerText, Mathf.RoundToInt(34f * pop), 16, textColor, TextAnchor.MiddleCenter, 3f, 42f);
-            float spin = Time.time * 90f;
-            Color starColor = SuStyle.StarYellow; starColor.a = fade;
-            SuStyle.Star(new Rect(ribbon.x - 8f, ribbon.center.y - 22f, 44f, 44f), starColor, spin);
-            SuStyle.Star(new Rect(ribbon.xMax - 36f, ribbon.center.y - 22f, 44f, 44f), starColor, -spin);
-        }
+            SuStyle.Banner(bannerText, bannerColor, bannerSeconds - (bannerUntil - Time.time), bannerSeconds);
 
         //while a wave is being announced a gem-shaped warning flashes at both edges, so you know they come from both sides
         if (phase == Phase.Warning)

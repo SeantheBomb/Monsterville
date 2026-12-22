@@ -56,6 +56,27 @@ public static class SuStyle
         GUI.matrix = savedMatrix;
     }
 
+    //the big ribbon announcement ("MORE CENTIPEDES INCOMING!"). sinceStart is how long it has been up, so it can pop in
+    //and fade out. It sits under the top-centre bar, between the party panel and the right margin, so it can't cover them.
+    public static void Banner(string text, Color color, float sinceStart, float total, float centerY = 122f)
+    {
+        float remaining = total - sinceStart;
+        float pop = sinceStart < 0.25f ? Mathf.Lerp(0.5f, 1.12f, sinceStart / 0.25f) : Mathf.Lerp(1.12f, 1f, Mathf.Clamp01((sinceStart - 0.25f) / 0.15f));
+        float fade = Mathf.Clamp01(remaining * 2f);
+        float room = Mathf.Clamp(W - 2f * 330f, 300f, 640f);
+        float width = room * pop, height = 64f * pop;
+        Rect ribbon = new Rect((W - width) * 0.5f, centerY - height * 0.5f, width, height);
+        Color body = Color.Lerp(color, Plum, 0.6f); body.a = 0.92f * fade;
+        Color edge = color; edge.a = fade;
+        OutlinedPill(ribbon, body, edge, 4f, height * 0.5f);
+        Color textColor = Color.Lerp(color, Color.white, 0.55f); textColor.a = fade;
+        FitText(ribbon, text, Mathf.RoundToInt(34f * pop), 16, textColor, TextAnchor.MiddleCenter, 3f, 42f);
+        float spin = Time.time * 90f;
+        Color starColor = StarYellow; starColor.a = fade;
+        Star(new Rect(ribbon.x - 8f, ribbon.center.y - 22f, 44f, 44f), starColor, spin);
+        Star(new Rect(ribbon.xMax - 36f, ribbon.center.y - 22f, 44f, 44f), starColor, -spin);
+    }
+
     //----- font -----
     static Font font;
     static bool fontSearched;

@@ -55,6 +55,32 @@ public class GemBrain : FighterBrain
     public float idleOffset = 1.5f;
     public float thinkInterval = 0.12f;
 
+    //----- the boss fight -----
+    //While the boss is up in the air shooting, the Gems stay behind their cover pillar (facing it). The moment it is stunned
+    //they all run out and attack it, each taking a different part of its long body, until it gets up again.
+    MamaCentipede boss;
+    AcidBlocker cover;
+    int bossSlot, bossSlots = 1;
+    float coverSide = 1f;
+
+    public bool InBossFight => boss != null;
+
+    public void EnterBossFight(MamaCentipede mama, AcidBlocker coverPost, int slot, int slotCount)
+    {
+        boss = mama;
+        cover = coverPost;
+        bossSlot = slot;
+        bossSlots = Mathf.Max(1, slotCount);
+        target = null;
+        retreating = false;
+    }
+
+    public void LeaveBossFight()
+    {
+        boss = null;
+        cover = null;
+    }
+
     Fighter target;
     float nextThink;
     bool retreating;
@@ -118,6 +144,12 @@ public class GemBrain : FighterBrain
     {
         if (!fighter.IsAlive)
             return;
+
+        if (boss != null)
+        {
+            BossStep();
+            return;
+        }
 
         //hit-and-run: the moment an attack ends, start backing off
         if (lastState == FighterState.Attack && fighter.State != FighterState.Attack)
@@ -200,6 +232,68 @@ public class GemBrain : FighterBrain
         //6. close in to the spot this role likes, on the side of the enemy this role likes
         GoTo(AttackSpot(dir), true);
         if (target.Position.y - fighter.Position.y > 0.9f && fighter.Motor.IsGrounded)
+            fighter.Jump();
+        fighter.SetJumpHeld(true);
+    }
+
+    void BossStep()
+    {
+        if (fighter.State == FighterState.Hurt || fighter.State == FighterState.Attack)
+            return;
+
+        //beaten: stand around cheering near Steven
+        if (boss.CurrentPhase == MamaCentipede.Phase.Defeated || !boss.gameObject.activeInHierarchy)
+        {
+            fighter.SetBlocking(false);
+            GoTo(HomeX());
+            return;
+        }
+
+        if (!boss.IsStunned)
+        {
+            fighter.SetBlocking(false);
+            if (cover == null)
+            {
+                fighter.Move(0f);
+                return;
+            }
+            //stand on the side of the pillar away from the head. Only swap sides once the head is clearly past
+            Bounds c = cover.Bounds;
+            float headSide = boss.HeadPosition.x - c.center.x;
+            if (Mathf.Abs(headSide) > 0.6f)
+                coverSide = -Mathf.Sign(headSide);
+            float standX = c.center.x + coverSide * (c.extents.x + HalfWidth(fighter) + 0.15f);
+            if (Mathf.Abs(standX - fighter.Position.x) > 0.12f)
+                GoTo(standX, true);
+            else
+            {
+                fighter.Move(0f);
+                fighter.SetJumpHeld(false);
+                fighter.Motor.Face(boss.HeadPosition.x >= fighter.Position.x ? 1 : -1);
+            }
+            return;
+        }
+
+        //stunned: everyone gets a different part of the body, so they don't pile onto one spot
+        int index = Mathf.RoundToInt((bossSlot + 0.5f) / bossSlots * (boss.TargetCount - 1));
+        Vector2 spot = boss.TargetPosition(index);
+        float radius = boss.TargetRadius(index);
+        float dx = spot.x - fighter.Position.x;
+        float dir = Mathf.Sign(dx == 0f ? 1f : dx);
+        float gap = Mathf.Abs(dx) - HalfWidth(fighter) - radius * 0.6f;
+        if (gap <= fighter.Reach * 0.85f && Mathf.Abs(spot.y - fighter.Position.y) < 1.6f)
+        {
+            fighter.Move(0f);
+            fighter.Motor.Face((int)dir);
+            if (Time.time >= nextAttackAllowed)
+            {
+                fighter.Attack();
+                nextAttackAllowed = Time.time + attackPause;
+            }
+            return;
+        }
+        GoTo(spot.x - dir * (HalfWidth(fighter) + radius * 0.6f + fighter.Reach * 0.5f), true);
+        if (spot.y - fighter.Position.y > 0.9f && fighter.Motor.IsGrounded)
             fighter.Jump();
         fighter.SetJumpHeld(true);
     }

@@ -133,7 +133,9 @@ public class Fighter : MonoBehaviour
 
     bool swingShown;
     readonly HashSet<Fighter> hitThisAttack = new HashSet<Fighter>();
-    readonly Collider2D[] hitBuffer = new Collider2D[16];
+    //things that aren't fighters (the boss) hit by this attack
+    readonly HashSet<object> hitThings = new HashSet<object>();
+    readonly Collider2D[] hitBuffer = new Collider2D[32];
 
     //----- what a brain tells the fighter -----
 
@@ -347,6 +349,7 @@ public class Fighter : MonoBehaviour
         attackQueued = false;
         swingShown = false;
         hitThisAttack.Clear();
+        hitThings.Clear();
         Motor.SetSpeedScale(attack.moveSpeedScale);
         Motor.LockFacing(true);
         PlayOneShot(AnimState.Punch, attack.Total);
@@ -383,7 +386,14 @@ public class Fighter : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             Fighter target = hitBuffer[i].GetComponentInParent<Fighter>();
-            if (target == null || target == this || !IsEnemy(target) || hitThisAttack.Contains(target))
+            if (target == null)
+            {
+                IHittable thing = hitBuffer[i].GetComponentInParent<IHittable>();
+                if (thing != null && hitThings.Add(thing))
+                    thing.ReceiveHit(this, attack);
+                continue;
+            }
+            if (target == this || !IsEnemy(target) || hitThisAttack.Contains(target))
                 continue;
             hitThisAttack.Add(target);
             target.TakeHit(this, attack);
@@ -421,17 +431,29 @@ public class Fighter : MonoBehaviour
 
     public void TakeHit(Fighter attacker, AttackData attack)
     {
+        ApplyHit(attacker.Position, attacker.Facing, attacker.HitboxCenter(attack), attack, true);
+    }
+
+    //damage from something that isn't a fighter (acid, the boss's body). It can't be blocked: you have to get out of the way
+    public void TakeEnvironmentalHit(int damage, Vector2 from, float hitstun, Vector2 knockback)
+    {
+        AttackData hit = new AttackData { name = "Environment", damage = damage, hitstun = hitstun, knockback = knockback };
+        ApplyHit(from, 1, from, hit, false);
+    }
+
+    void ApplyHit(Vector2 fromPosition, int fromFacing, Vector2 hitCenter, AttackData attack, bool canBlock)
+    {
         if (!IsAlive || Time.time < invulnerableUntil)
             return;
 
-        float side = Mathf.Sign(Position.x - attacker.Position.x);
+        float side = Mathf.Sign(Position.x - fromPosition.x);
         if (side == 0f)
-            side = attacker.Facing;
+            side = fromFacing;
 
         //blocking works on hits from the side we're facing
         bool fromFront = side == -Facing;
-        Vector2 impact = Vector2.Lerp(attacker.HitboxCenter(attack), Position, 0.5f);
-        if (IsBlocking && fromFront)
+        Vector2 impact = Vector2.Lerp(hitCenter, Position, 0.5f);
+        if (canBlock && IsBlocking && fromFront)
         {
             int through = Mathf.RoundToInt(attack.damage * blockedDamageMultiplier);
             if (through <= 0)

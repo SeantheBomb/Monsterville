@@ -15,6 +15,9 @@ public class AreaGate : MonoBehaviour
     public CarryRigidbodyPickup requiredItem;
     public string enterPrompt = "Press S to go inside";
     public string lockedPrompt = "You need to bring the freezer";
+    [Tooltip("Stays shut until this wave fight has been won")]
+    public WaveEncounter mustFinish;
+    public string notFinishedPrompt = "Defeat the centipedes first!";
     public KeyCode enterKey = KeyCode.S;
     public KeyCode enterKeyAlt = KeyCode.DownArrow;
     [Tooltip("Go through as soon as the player touches the gate, no key needed")]
@@ -29,6 +32,8 @@ public class AreaGate : MonoBehaviour
 
     bool CanEnter()
     {
+        if (mustFinish != null && !mustFinish.IsFinished)
+            return false;
         if (requiredItem == null)
             return true;
         CarryRigidbody carrier = inside != null ? inside.GetComponent<CarryRigidbody>() : null;
@@ -75,7 +80,7 @@ public class AreaGate : MonoBehaviour
             return;
         SuStyle.Begin();
         bool can = CanEnter();
-        string text = can ? enterPrompt : lockedPrompt;
+        string text = can ? enterPrompt : (mustFinish != null && !mustFinish.IsFinished ? notFinishedPrompt : lockedPrompt);
         //a rounded card sized to its words, pink when the way is open and grey while it's locked
         float width = Mathf.Min(SuStyle.W - 40f, Mathf.Max(220f, SuStyle.TextWidth(text, 24) + 56f));
         Rect card = new Rect((SuStyle.W - width) * 0.5f, SuStyle.H - 96f, width, 46f);

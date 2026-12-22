@@ -11,6 +11,9 @@ public class CarryRigidbodyPickup : MonoBehaviour
     //how long the thrown object ignores whoever threw it (it also waits until it's fully clear of them)
     [SerializeField] float ignoreCarrierTime = 0.25f;
 
+    //every pickup that is switched on (the boss looks for a thrown one)
+    public static readonly List<CarryRigidbodyPickup> All = new List<CarryRigidbodyPickup>();
+
     Rigidbody2D body;
     Collider2D[] colliders;
     CarryRigidbody carrier;
@@ -24,6 +27,22 @@ public class CarryRigidbodyPickup : MonoBehaviour
 
     //effective gravity on this body, used to work out where a throw will land
     public float Gravity => Mathf.Max(Mathf.Abs(Physics2D.gravity.y) * body.gravityScale, 0.01f);
+
+    private void OnEnable() { All.Add(this); }
+    private void OnDisable() { All.Remove(this); }
+
+    //true from the moment it is thrown until it first touches something
+    public bool InFlight => thrown && body != null && body.simulated;
+    public Vector2 Velocity => body.linearVelocity;
+    public Vector2 Center => (Vector2)transform.position + CenterOffset;
+
+    //knocked away by something it hit: no longer in flight
+    public void Bounce(Vector2 velocity)
+    {
+        thrown = false;
+        body.angularVelocity = 0f;
+        body.linearVelocity = velocity;
+    }
 
     private void Awake()
     {
