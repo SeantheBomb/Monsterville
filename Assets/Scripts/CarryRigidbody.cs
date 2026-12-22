@@ -140,11 +140,11 @@ public class CarryRigidbody : MonoBehaviour
         //W aims the throw higher, S lower, and it stays that way for the next throw
         if (carry != null)
         {
-            float tilt = (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f);
+            float tilt = (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f) + GamePad.Vertical;
             throwAngle = Mathf.Clamp(throwAngle + tilt * aimTurnSpeed * Time.deltaTime, minAimAngle, maxAimAngle);
         }
 
-        if (Input.GetKeyDown(pickUp))
+        if (Input.GetKeyDown(pickUp) || GamePad.GrabPressed)
         {
             //while carrying, a fresh press starts the charge. Otherwise it's a pickup attempt
             if (carry != null)
@@ -156,10 +156,10 @@ public class CarryRigidbody : MonoBehaviour
                 pressInput = true;
         }
 
-        if (Input.GetKeyUp(pickUp))
+        if (Input.GetKeyUp(pickUp) || GamePad.GrabReleased)
             releaseInput = true;
 
-        if (charging && Input.GetKey(pickUp))
+        if (charging && (Input.GetKey(pickUp) || GamePad.GrabHeld))
             chargeTime = Mathf.Min(chargeTime + Time.deltaTime, maxChargeTime);
     }
 

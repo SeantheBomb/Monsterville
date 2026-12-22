@@ -130,7 +130,7 @@ public class GameLifecycle : MonoBehaviour
         }
         else if (state == State.GameOver && Time.unscaledTime - stateStart > 0.6f)
         {
-            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.J))
+            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.J) || GamePad.ConfirmPressed)
                 Replay();
         }
     }
@@ -181,6 +181,8 @@ public class GameLifecycle : MonoBehaviour
         if (buttonPop > 0.9f)
         {
             SuStyle.Text(button, "Replay", 44, Color.white, TextAnchor.MiddleCenter, 3f);
+            if (GamePad.Connected)
+                SuStyle.Text(new Rect(cx - 200f, button.yMax + 16f, 400f, 30f), "Press X", 24, SuStyle.Cream, TextAnchor.MiddleCenter, 2f);
             float spin = Time.unscaledTime * 90f;
             SuStyle.Star(new Rect(button.x + 14f, button.center.y - 17f, 34f, 34f), SuStyle.StarYellow, spin);
             SuStyle.Star(new Rect(button.xMax - 48f, button.center.y - 17f, 34f, 34f), SuStyle.StarYellow, -spin);

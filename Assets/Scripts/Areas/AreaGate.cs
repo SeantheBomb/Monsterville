@@ -65,7 +65,7 @@ public class AreaGate : MonoBehaviour
             return;
         if (!CanEnter())
             return;
-        if (autoEnter || Input.GetKeyDown(enterKey) || Input.GetKeyDown(enterKeyAlt))
+        if (autoEnter || Input.GetKeyDown(enterKey) || Input.GetKeyDown(enterKeyAlt) || GamePad.DownPressed)
         {
             Vector3 spawn = destinationSpawn != null ? destinationSpawn.position : destination.SpawnPosition;
             AreaManager.Instance.GoTo(destination, spawn, inside);

@@ -21,14 +21,18 @@ public class PlayerBrain : FighterBrain
 
         bool left = Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A);
         bool right = Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D);
-        fighter.Move(left == right ? 0f : (right ? 1f : -1f));
+        float pad = GamePad.Horizontal;
+        if (left == right && pad != 0f)
+            fighter.Move(pad);
+        else
+            fighter.Move(left == right ? 0f : (right ? 1f : -1f));
 
-        fighter.SetJumpHeld(Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.Space));
-        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Space))
+        fighter.SetJumpHeld(Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.Space) || GamePad.JumpHeld);
+        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Space) || GamePad.JumpPressed)
             fighter.Jump();
 
-        fighter.SetBlocking(Input.GetKey(blockKey) || Input.GetKey(blockKeyAlt));
-        if (Input.GetKeyDown(attackKey) || Input.GetKeyDown(attackKeyAlt))
+        fighter.SetBlocking(Input.GetKey(blockKey) || Input.GetKey(blockKeyAlt) || GamePad.BlockHeld);
+        if (Input.GetKeyDown(attackKey) || Input.GetKeyDown(attackKeyAlt) || GamePad.AttackPressed)
             fighter.Attack();
     }
 
