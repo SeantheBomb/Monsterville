@@ -49,14 +49,14 @@ public class PickUpPowerJump : MonoBehaviour
 
     IEnumerator LosePickUp()
     {
-        GetComponent<KittykatMove>().jumpMultiplier = 2;
+        GetComponent<IMotor>().JumpMultiplier = 2;
         yield return new WaitForSeconds(losePickUpTime);
         hasPickup = false;
         foreach(Transform t in holder)
         {
             Destroy(t.gameObject);
         }
-        GetComponent<KittykatMove>().jumpMultiplier = 1;
+        GetComponent<IMotor>().JumpMultiplier = 1;
     }
 
 }

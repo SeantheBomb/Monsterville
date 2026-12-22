@@ -1,0 +1,382 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public enum Team { Gems, Centipedes, Neutral }
+
+public enum FighterState { Free, Attack, Block, Hurt, Dead }
+
+//One attack in a combo. Times are in seconds
+[Serializable]
+public class AttackData
+{
+    public string name = "Punch";
+
+    [Header("Timing")]
+    //wind up before the hit can land
+    public float startup = 0.1f;
+    //how long the hit can land for
+    public float active = 0.12f;
+    //cool down after, can't do anything else
+    public float recovery = 0.2f;
+    //press attack again this soon after this attack ends to go straight into the next attack in the list
+    public float comboWindow = 0.25f;
+
+    [Header("Hit")]
+    public int damage = 1;
+    //how hard the victim is thrown, x is away from the attacker
+    public Vector2 knockback = new Vector2(4f, 3f);
+    //how long the victim is stunned
+    public float hitstun = 0.3f;
+
+    [Header("Hitbox (in front of the attacker)")]
+    //how far out from the body it reaches
+    public float reach = 0.6f;
+    //how tall the box is, centred on the body
+    public float height = 0.8f;
+
+    [Header("Movement")]
+    //1 = can still run at full speed while attacking, 0 = rooted
+    [Range(0f, 1f)] public float moveSpeedScale = 0f;
+
+    public float Total => startup + active + recovery;
+}
+
+//Everything a character needs to fight: health, team, punch, block, getting hurt. It sits on top of a PlatformerMotor and
+//never reads input. A brain (PlayerBrain, a bot) calls Move / Jump / Punch / SetBlocking and the Fighter does the rest, so
+//players, Gems and centipedes all fight by the same rules.
+[RequireComponent(typeof(PlatformerMotor))]
+public class Fighter : MonoBehaviour
+{
+
+    public static readonly List<Fighter> All = new List<Fighter>();
+
+    public Team team = Team.Gems;
+
+    [Header("Health")]
+    public int maxHealth = 5;
+    //after being hit you can't be hit again for this long on top of the stun. Stops stun locks
+    public float invulnerableAfterHit = 0.4f;
+    //-1 = stays down. Otherwise comes back at its start position after this many seconds (useful for training dummies)
+    public float respawnAfterDeath = -1f;
+
+    [Header("Attacks (a longer list = a combo)")]
+    public AttackData[] attacks = { new AttackData() };
+
+    [Header("Block")]
+    //1 = full damage gets through, 0 = a block stops everything. Only blocks hits from the front
+    [Range(0f, 1f)] public float blockedDamageMultiplier = 0f;
+
+    [Header("Feedback")]
+    //tint the sprite when hurt (red) or blocking (blue). Handy while the Hurt and Block art isn't drawn yet
+    public bool tintFeedback = true;
+    //the sprite's normal colour. Tint a copy of one character's art to tell teams apart while the real art is still being drawn
+    public Color baseColor = Color.white;
+
+    public int Health { get; private set; }
+    public FighterState State { get; private set; } = FighterState.Free;
+    public bool IsAlive => State != FighterState.Dead;
+    public PlatformerMotor Motor { get; private set; }
+    public int Facing => Motor.Facing;
+    public Vector2 Position => Motor.Body != null ? (Vector2)Motor.Body.bounds.center : (Vector2)transform.position;
+    public bool IsBlocking => State == FighterState.Block;
+    public bool IsAttacking => State == FighterState.Attack;
+    public int ComboIndex { get; private set; }
+    public float StateTime => stateTime;
+    public AttackData CurrentAttack => State == FighterState.Attack ? attacks[ComboIndex] : null;
+    public float Reach => attacks.Length > 0 ? attacks[0].reach : 0.5f;
+    //how long until the attack that's starting can hit (0 once it's active). Brains use this to know when to block
+    public bool IsWindingUp => State == FighterState.Attack && stateTime < attacks[ComboIndex].startup + attacks[ComboIndex].active;
+
+    public event Action<Fighter> Hurt;
+    public event Action<Fighter> Died;
+
+    CharacterAnimator animator;
+    SpriteRenderer view;
+
+    //what the brain asked for this frame
+    float moveIntent;
+    bool jumpHeld;
+    bool blockHeld;
+    bool attackQueued;
+
+    float stateTime;
+    float stateLength;
+    float lastAttackEnd = -10f;
+    float invulnerableUntil;
+    Vector3 startPosition;
+
+    readonly HashSet<Fighter> hitThisAttack = new HashSet<Fighter>();
+    readonly Collider2D[] hitBuffer = new Collider2D[16];
+
+    //----- what a brain tells the fighter -----
+
+    public void Move(float direction) { moveIntent = direction; }
+    public void Jump() { if (State == FighterState.Free) Motor.Jump(); }
+    public void SetJumpHeld(bool held) { jumpHeld = held; }
+    public void SetBlocking(bool block) { blockHeld = block; }
+
+    //start an attack, or chain into the next one if one is already going
+    public void Attack()
+    {
+        if (State == FighterState.Free)
+        {
+            bool chain = Time.time - lastAttackEnd <= attacks[Mathf.Clamp(ComboIndex, 0, attacks.Length - 1)].comboWindow
+                && ComboIndex + 1 < attacks.Length;
+            StartAttack(chain ? ComboIndex + 1 : 0);
+        }
+        else if (State == FighterState.Attack)
+            attackQueued = true;
+    }
+
+    //----- setup -----
+
+    private void Awake()
+    {
+        Motor = GetComponent<PlatformerMotor>();
+        animator = GetComponentInChildren<CharacterAnimator>();
+        view = animator != null ? animator.GetComponent<SpriteRenderer>() : null;
+        Health = maxHealth;
+        startPosition = transform.position;
+    }
+
+    private void OnEnable() { All.Add(this); }
+    private void OnDisable() { All.Remove(this); }
+
+    //where this fighter comes back after dying (area changes update it)
+    public void SetRespawnPoint(Vector3 position) { startPosition = position; }
+
+    public void Revive()
+    {
+        Health = maxHealth;
+        State = FighterState.Free;
+        Motor.SetControlled(true);
+        Motor.Teleport(startPosition);
+        invulnerableUntil = Time.time + 0.5f;
+    }
+
+    //----- the state machine -----
+
+    private void Update()
+    {
+        stateTime += Time.deltaTime;
+
+        switch (State)
+        {
+            case FighterState.Free: UpdateFree(); break;
+            case FighterState.Attack: UpdateAttack(); break;
+            case FighterState.Block: UpdateBlock(); break;
+            case FighterState.Hurt:
+                if (stateTime >= stateLength)
+                    EnterFree();
+                break;
+            case FighterState.Dead:
+                if (respawnAfterDeath >= 0f && stateTime >= respawnAfterDeath)
+                    Revive();
+                break;
+        }
+
+        Motor.SetJumpHeld(jumpHeld);
+        UpdateLook();
+    }
+
+    void UpdateFree()
+    {
+        Motor.Move(moveIntent);
+        if (blockHeld && Motor.IsGrounded)
+            EnterBlock();
+    }
+
+    void UpdateAttack()
+    {
+        AttackData attack = attacks[ComboIndex];
+        Motor.Move(moveIntent);
+
+        if (stateTime >= attack.startup && stateTime < attack.startup + attack.active)
+            DealHits(attack);
+
+        if (stateTime >= attack.Total)
+        {
+            lastAttackEnd = Time.time;
+            if (attackQueued && ComboIndex + 1 < attacks.Length)
+                StartAttack(ComboIndex + 1);
+            else
+                EnterFree();
+        }
+    }
+
+    void UpdateBlock()
+    {
+        Motor.Move(0f);
+        if (!blockHeld || !Motor.IsGrounded)
+            EnterFree();
+    }
+
+    void EnterFree()
+    {
+        State = FighterState.Free;
+        Motor.SetControlled(true);
+        Motor.SetSpeedScale(1f);
+        Motor.LockFacing(false);
+        stateTime = 0f;
+        attackQueued = false;
+        if (animator != null)
+            animator.speed = 1f;
+    }
+
+    void StartAttack(int index)
+    {
+        ComboIndex = index;
+        AttackData attack = attacks[index];
+        State = FighterState.Attack;
+        stateTime = 0f;
+        stateLength = attack.Total;
+        attackQueued = false;
+        hitThisAttack.Clear();
+        Motor.SetSpeedScale(attack.moveSpeedScale);
+        Motor.LockFacing(true);
+        PlayOneShot(AnimState.Punch, attack.Total);
+    }
+
+    void EnterBlock()
+    {
+        State = FighterState.Block;
+        stateTime = 0f;
+        Motor.SetSpeedScale(0f);
+        Motor.LockFacing(true);
+        PlayOneShot(AnimState.Block, 0f);
+    }
+
+    //play a non-looping animation from its first frame, stretched to take "duration" seconds (0 = normal speed)
+    void PlayOneShot(AnimState state, float duration)
+    {
+        if (animator == null)
+            return;
+        animator.Play(state, true);
+        float length = animator.LengthOf(state);
+        animator.speed = animator.Has(state) && duration > 0f && length > 0f ? length / duration : 1f;
+    }
+
+    //hit everything in the box in front of us that we haven't hit yet and that isn't on our team
+    void DealHits(AttackData attack)
+    {
+        Bounds body = Motor.Body.bounds;
+        Vector2 center = new Vector2(body.center.x + Facing * (body.extents.x + attack.reach * 0.5f), body.center.y);
+        Vector2 size = new Vector2(attack.reach, attack.height);
+
+        int count = Physics2D.OverlapBoxNonAlloc(center, size, 0f, hitBuffer);
+        for (int i = 0; i < count; i++)
+        {
+            Fighter target = hitBuffer[i].GetComponentInParent<Fighter>();
+            if (target == null || target == this || !IsEnemy(target) || hitThisAttack.Contains(target))
+                continue;
+            hitThisAttack.Add(target);
+            target.TakeHit(this, attack);
+        }
+    }
+
+    public bool IsEnemy(Fighter other)
+    {
+        return other.team != team && other.team != Team.Neutral && team != Team.Neutral;
+    }
+
+    //----- being hit -----
+
+    public void TakeHit(Fighter attacker, AttackData attack)
+    {
+        if (!IsAlive || Time.time < invulnerableUntil)
+            return;
+
+        float side = Mathf.Sign(Position.x - attacker.Position.x);
+        if (side == 0f)
+            side = attacker.Facing;
+
+        //blocking works on hits from the side we're facing
+        bool fromFront = side == -Facing;
+        if (IsBlocking && fromFront)
+        {
+            int through = Mathf.RoundToInt(attack.damage * blockedDamageMultiplier);
+            if (through <= 0)
+                return;
+            Health -= through;
+            if (Health <= 0)
+                Die(side, attack);
+            return;
+        }
+
+        Health -= attack.damage;
+        Hurt?.Invoke(this);
+        if (Health <= 0)
+        {
+            Die(side, attack);
+            return;
+        }
+
+        State = FighterState.Hurt;
+        stateTime = 0f;
+        stateLength = attack.hitstun;
+        attackQueued = false;
+        invulnerableUntil = Time.time + attack.hitstun + invulnerableAfterHit;
+        Motor.SetControlled(false);
+        Motor.SetSpeedScale(1f);
+        Motor.LockFacing(false);
+        Motor.Knockback(new Vector2(attack.knockback.x * side, attack.knockback.y));
+        PlayOneShot(AnimState.Hurt, attack.hitstun);
+    }
+
+    void Die(float side, AttackData attack)
+    {
+        Health = 0;
+        State = FighterState.Dead;
+        stateTime = 0f;
+        Motor.SetControlled(false);
+        Motor.Knockback(new Vector2(attack.knockback.x * side, attack.knockback.y));
+        PlayOneShot(AnimState.Hurt, 0f);
+        Died?.Invoke(this);
+    }
+
+    //----- how it looks -----
+
+    void UpdateLook()
+    {
+        if (animator == null)
+            return;
+
+        animator.SetFacing(Motor.Facing);
+
+        if (State == FighterState.Free)
+        {
+            if (!Motor.IsGrounded)
+                animator.Pose(AnimState.Jump, Motor.Velocity.y > 0.1f ? 0 : int.MaxValue);
+            else if (Mathf.Abs(Motor.Velocity.x) > 0.1f)
+                animator.Play(AnimState.Run);
+            else
+                animator.Play(AnimState.Idle);
+        }
+
+        if (tintFeedback && view != null)
+        {
+            Color tint = baseColor;
+            if (State == FighterState.Hurt || State == FighterState.Dead)
+                tint = Color.Lerp(baseColor, new Color(1f, 0.3f, 0.3f), 0.6f);
+            else if (State == FighterState.Block)
+                tint = Color.Lerp(baseColor, new Color(0.5f, 0.75f, 1f), 0.6f);
+            else if (Time.time < invulnerableUntil)
+                tint = new Color(baseColor.r, baseColor.g, baseColor.b, Mathf.PingPong(Time.time * 12f, 1f) > 0.5f ? 1f : 0.5f);
+            view.color = tint;
+        }
+    }
+
+    //the hitbox while it can hit (red), in the Scene view
+    private void OnDrawGizmos()
+    {
+        if (State != FighterState.Attack || Motor == null || Motor.Body == null)
+            return;
+        AttackData attack = attacks[ComboIndex];
+        Bounds body = Motor.Body.bounds;
+        Vector2 center = new Vector2(body.center.x + Facing * (body.extents.x + attack.reach * 0.5f), body.center.y);
+        bool active = stateTime >= attack.startup && stateTime < attack.startup + attack.active;
+        Gizmos.color = active ? Color.red : new Color(1f, 0.6f, 0f, 0.5f);
+        Gizmos.DrawWireCube(center, new Vector3(attack.reach, attack.height, 0f));
+    }
+}

@@ -1,0 +1,107 @@
+using System.Collections;
+using UnityEngine;
+
+//Switches between the Areas of one scene. Only the current area is active, the rest are switched off completely.
+//Anything that should follow the player through a gate (the carried freezer) is moved into the new area.
+public class AreaManager : MonoBehaviour
+{
+
+    public static AreaManager Instance { get; private set; }
+
+    //true while the screen is fading between areas, so players know to stand still
+    public static bool Busy => Instance != null && Instance.busy;
+
+    public Area[] areas;
+    public Area startArea;
+    public float fadeTime = 0.3f;
+
+    public Area Current { get; private set; }
+
+    bool busy;
+    float fade;
+    Texture2D black;
+
+    private void Awake()
+    {
+        Instance = this;
+        black = new Texture2D(1, 1);
+        black.SetPixel(0, 0, Color.black);
+        black.Apply();
+
+        Current = startArea != null ? startArea : (areas.Length > 0 ? areas[0] : null);
+        foreach (Area area in areas)
+            if (area != null)
+                area.gameObject.SetActive(area == Current);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
+    //fade out, swap areas, move the traveller (and whatever they carry) to the spawn point, fade in
+    public void GoTo(Area area, Vector3 spawn, Fighter traveller)
+    {
+        if (!busy && area != null)
+            StartCoroutine(Travel(area, spawn, traveller));
+    }
+
+    IEnumerator Travel(Area area, Vector3 spawn, Fighter traveller)
+    {
+        busy = true;
+        yield return Fade(1f);
+
+        CarryRigidbodyPickup carried = null;
+        CarryRigidbody carrier = traveller.GetComponent<CarryRigidbody>();
+        if (carrier != null)
+            carried = carrier.Carried;
+
+        //turn the new area on first and move the carried thing into it, otherwise it goes off with the old area
+        area.gameObject.SetActive(true);
+        if (carried != null)
+            carried.transform.SetParent(area.transform, true);
+
+        Vector3 oldPosition = traveller.transform.position;
+        Area old = Current;
+        if (old != null && old != area)
+            old.gameObject.SetActive(false);
+        Current = area;
+
+        traveller.Motor.Teleport(spawn);
+        traveller.SetRespawnPoint(spawn);
+        if (carried != null)
+        {
+            Rigidbody2D body = carried.GetComponent<Rigidbody2D>();
+            Vector3 offset = carried.transform.position - oldPosition;
+            carried.transform.position = spawn + offset;
+            if (body != null)
+                body.linearVelocity = Vector2.zero;
+        }
+
+        //let physics settle for a moment before handing control back
+        yield return new WaitForSeconds(0.1f);
+        yield return Fade(0f);
+        busy = false;
+    }
+
+    IEnumerator Fade(float target)
+    {
+        while (!Mathf.Approximately(fade, target))
+        {
+            fade = Mathf.MoveTowards(fade, target, Time.unscaledDeltaTime / Mathf.Max(fadeTime, 0.01f));
+            yield return null;
+        }
+    }
+
+    private void OnGUI()
+    {
+        if (fade <= 0f)
+            return;
+        GUI.depth = -100;
+        GUI.color = new Color(1f, 1f, 1f, fade);
+        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), black);
+        GUI.color = Color.white;
+    }
+
+}

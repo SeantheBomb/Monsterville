@@ -15,6 +15,13 @@ public class CarryRigidbodyPickup : MonoBehaviour
     Collider2D[] colliders;
     CarryRigidbody carrier;
 
+    //set when thrown or placed, cleared the first time it touches something
+    bool thrown;
+
+    //size of the object and where its middle is compared to its pivot, so a carrier can line it up with the ground
+    public Vector2 HalfSize { get; private set; }
+    public Vector2 CenterOffset { get; private set; }
+
     //effective gravity on this body, used to work out where a throw will land
     public float Gravity => Mathf.Max(Mathf.Abs(Physics2D.gravity.y) * body.gravityScale, 0.01f);
 
@@ -22,15 +29,36 @@ public class CarryRigidbodyPickup : MonoBehaviour
     {
         body = GetComponent<Rigidbody2D>();
         colliders = GetComponentsInChildren<Collider2D>();
+        Measure();
+    }
+
+    void Measure()
+    {
+        Bounds bounds = new Bounds(transform.position, Vector3.zero);
+        foreach (Collider2D c in colliders)
+        {
+            if (c is BoxCollider2D box)
+            {
+                //worked out by hand because Collider2D.bounds isn't reliable this early
+                Vector3 scale = transform.lossyScale;
+                Vector3 size = new Vector3(box.size.x * Mathf.Abs(scale.x), box.size.y * Mathf.Abs(scale.y), 0f);
+                bounds.Encapsulate(new Bounds(transform.TransformPoint(box.offset), size));
+            }
+            else if (c.bounds.size != Vector3.zero)
+                bounds.Encapsulate(c.bounds);
+        }
+        HalfSize = bounds.extents;
+        CenterOffset = bounds.center - transform.position;
     }
 
     public void Pickup(CarryRigidbody newCarrier)
     {
         StopAllCoroutines();
         carrier = newCarrier;
+        thrown = false;
 
         //kill any leftover motion so it doesn't come back when we drop it
-        body.velocity = Vector2.zero;
+        body.linearVelocity = Vector2.zero;
         body.angularVelocity = 0f;
         body.simulated = false;
     }
@@ -48,8 +76,28 @@ public class CarryRigidbodyPickup : MonoBehaviour
     public void Throw(Vector2 throwVelocity)
     {
         Drop();
+        thrown = true;
         body.angularVelocity = 0f;
-        body.velocity = throwVelocity;
+        body.linearVelocity = throwVelocity;
+    }
+
+    //set it down gently at a spot (a pivot position), for stacking and stepping stones
+    public void Place(Vector2 pivotPosition, Vector2 push)
+    {
+        transform.position = pivotPosition;
+        Throw(push);
+    }
+
+    //thrown things stop dead the first time they touch anything, so they land right where the arc says
+    //instead of skidding on. Hitting a wall makes them drop straight down
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (!thrown)
+            return;
+
+        thrown = false;
+        body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+        body.angularVelocity = 0f;
     }
 
     //launch velocity that lands the object 'range' units away (at the same height it left from)
