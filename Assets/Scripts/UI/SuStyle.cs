@@ -34,6 +34,28 @@ public static class SuStyle
         return gemColors.TryGetValue(characterName, out c) ? c : Rose;
     }
 
+    //----- screen scaling -----
+    //Everything is laid out on a virtual screen at least 1000 x 720 and scaled to fit the real one, so the HUD keeps the
+    //same arrangement (and never overlaps itself) from a small editor preview up to a big monitor.
+    //Call Begin() at the top of an OnGUI and End() at the bottom, then lay out with W and H instead of Screen.width/height.
+    public const float RefWidth = 1000f, RefHeight = 720f;
+    public static float Scale = 1f, W = RefWidth, H = RefHeight;
+    static Matrix4x4 savedMatrix;
+
+    public static void Begin()
+    {
+        Scale = Mathf.Clamp(Mathf.Min(Screen.height / RefHeight, Screen.width / RefWidth), 0.3f, 4f);
+        W = Screen.width / Scale;
+        H = Screen.height / Scale;
+        savedMatrix = GUI.matrix;
+        GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1f));
+    }
+
+    public static void End()
+    {
+        GUI.matrix = savedMatrix;
+    }
+
     //----- font -----
     static Font font;
     static bool fontSearched;
@@ -85,6 +107,23 @@ public static class SuStyle
         }
         s.normal.textColor = fill;
         GUI.Label(rect, text, s);
+    }
+
+    //the widest this text gets at that size
+    public static float TextWidth(string text, int size)
+    {
+        GUIStyle s = Label();
+        s.fontSize = size;
+        return s.CalcSize(new GUIContent(text)).x;
+    }
+
+    //text that shrinks (down to minSize) until it fits the rectangle's width, so it never spills out of its ribbon
+    public static void FitText(Rect rect, string text, int maxSize, int minSize, Color fill, TextAnchor anchor = TextAnchor.MiddleCenter, float outline = 2f, float padding = 0f)
+    {
+        int size = maxSize;
+        while (size > minSize && TextWidth(text, size) + padding * 2f > rect.width)
+            size--;
+        Text(rect, text, size, fill, anchor, outline);
     }
 
     //----- shapes -----

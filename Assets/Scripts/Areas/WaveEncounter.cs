@@ -222,6 +222,18 @@ public class WaveEncounter : MonoBehaviour
     {
         if (Event.current.type != EventType.Repaint)
             return;
+        SuStyle.Begin();
+        Draw();
+        SuStyle.End();
+    }
+
+    //Layout zones (virtual screen, at least 1000 wide): the party panel owns the top-left (x up to ~305),
+    //the progress bar the top-centre, and the banner sits under the bar between the two side margins,
+    //so none of them can land on another.
+    void Draw()
+    {
+        float W = SuStyle.W, H = SuStyle.H;
+        float margin = 330f;
 
         //the banner: a ribbon that pops in with a star on each side
         if (Time.time < bannerUntil)
@@ -231,15 +243,15 @@ public class WaveEncounter : MonoBehaviour
             float pop = sinceStart < 0.25f ? Mathf.Lerp(0.5f, 1.12f, sinceStart / 0.25f) : Mathf.Lerp(1.12f, 1f, Mathf.Clamp01((sinceStart - 0.25f) / 0.15f));
             float fade = Mathf.Clamp01(age * 2f);
             //stay clear of the party panel on the left and the icon on the right
-            float room = Mathf.Max(300f, Mathf.Min(Screen.width - 2f * 330f, 640f));
+            float room = Mathf.Clamp(W - 2f * margin, 300f, 640f);
             float width = room * pop, height = 64f * pop;
-            int fontSize = Mathf.RoundToInt(Mathf.Clamp(room / 24f, 20f, 34f) * pop);
-            Rect ribbon = new Rect((Screen.width - width) * 0.5f, 150f - height * 0.5f + 20f, width, height);
+                        Rect ribbon = new Rect((W - width) * 0.5f, 122f - height * 0.5f, width, height);
             Color body = Color.Lerp(bannerColor, SuStyle.Plum, 0.6f); body.a = 0.92f * fade;
             Color edge = bannerColor; edge.a = fade;
             SuStyle.OutlinedPill(ribbon, body, edge, 4f, height * 0.5f);
             Color textColor = Color.Lerp(bannerColor, Color.white, 0.55f); textColor.a = fade;
-            SuStyle.Text(ribbon, bannerText, fontSize, textColor, TextAnchor.MiddleCenter, 3f);
+            //the lettering shrinks to fit between the stars
+            SuStyle.FitText(ribbon, bannerText, Mathf.RoundToInt(34f * pop), 16, textColor, TextAnchor.MiddleCenter, 3f, 42f);
             float spin = Time.time * 90f;
             Color starColor = SuStyle.StarYellow; starColor.a = fade;
             SuStyle.Star(new Rect(ribbon.x - 8f, ribbon.center.y - 22f, 44f, 44f), starColor, spin);
@@ -253,8 +265,8 @@ public class WaveEncounter : MonoBehaviour
             Color gem = Color.Lerp(SuStyle.Coral, SuStyle.StarYellow, flash);
             for (int side = 0; side < 2; side++)
             {
-                float x = side == 0 ? 10f : Screen.width - 90f;
-                Rect r = new Rect(x, Screen.height * 0.64f - 52f, 80f, 100f);
+                float x = side == 0 ? 10f : W - 90f;
+                Rect r = new Rect(x, H * 0.64f - 52f, 80f, 100f);
                 SuStyle.Shape(SuStyle.DiamondTexture, new Rect(r.x - 6f, r.y - 6f, r.width + 12f, r.height + 12f), SuStyle.Plum);
                 SuStyle.Shape(SuStyle.DiamondTexture, r, gem);
                 SuStyle.Text(r, "!", 44, SuStyle.Cream, TextAnchor.MiddleCenter, 3f);
@@ -268,9 +280,9 @@ public class WaveEncounter : MonoBehaviour
         //a tick where each wave ends and the centipede's own face at the far end
         int total = Mathf.Max(1, TotalEnemies);
         float fraction = (float)killed / total;
-        float barWidth = Mathf.Min(440f, Screen.width * 0.38f);
+        float barWidth = Mathf.Clamp(W - 2f * margin, 300f, 440f);
         float bump = Mathf.Clamp01(1f - (Time.time - lastKillTime) * 3f);
-        Rect bar = new Rect((Screen.width - barWidth) * 0.5f - bump * 3f, 20f - bump * 2f, barWidth + bump * 6f, 20f + bump * 4f);
+        Rect bar = new Rect((W - barWidth) * 0.5f - bump * 3f, 20f - bump * 2f, barWidth + bump * 6f, 20f + bump * 4f);
         Color fill = fraction < 0.5f ? Color.Lerp(SuStyle.Rose, SuStyle.StarYellow, fraction * 2f) : Color.Lerp(SuStyle.StarYellow, SuStyle.Mint, (fraction - 0.5f) * 2f);
         SuStyle.Bar(bar, fraction, fill, 3f);
         int running = 0;

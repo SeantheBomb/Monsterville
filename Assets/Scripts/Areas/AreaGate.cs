@@ -73,16 +73,18 @@ public class AreaGate : MonoBehaviour
     {
         if (inside == null || AreaManager.Busy || autoEnter)
             return;
+        SuStyle.Begin();
         bool can = CanEnter();
         string text = can ? enterPrompt : lockedPrompt;
-        //a rounded card, pink when the way is open and grey while it's locked
-        float width = Mathf.Max(220f, text.Length * 15f + 50f);
-        Rect card = new Rect((Screen.width - width) * 0.5f, Screen.height - 96f, width, 46f);
+        //a rounded card sized to its words, pink when the way is open and grey while it's locked
+        float width = Mathf.Min(SuStyle.W - 40f, Mathf.Max(220f, SuStyle.TextWidth(text, 24) + 56f));
+        Rect card = new Rect((SuStyle.W - width) * 0.5f, SuStyle.H - 96f, width, 46f);
         Color edge = can ? SuStyle.Rose : new Color(0.6f, 0.58f, 0.68f);
         SuStyle.OutlinedPill(card, SuStyle.PlumSoft, edge, 3f, 20f);
-        SuStyle.Text(card, text, 24, can ? SuStyle.Cream : new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleCenter, 2f);
+        SuStyle.FitText(card, text, 24, 14, can ? SuStyle.Cream : new Color(1f, 1f, 1f, 0.75f), TextAnchor.MiddleCenter, 2f, 24f);
         if (can)
             SuStyle.Star(new Rect(card.xMax - 12f, card.y - 12f, 26f, 26f), SuStyle.StarYellow, Mathf.Sin(Time.time * 3f) * 15f);
+        SuStyle.End();
     }
 
     private void OnDrawGizmos()

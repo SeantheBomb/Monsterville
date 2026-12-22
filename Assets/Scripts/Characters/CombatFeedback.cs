@@ -180,18 +180,19 @@ public class CombatFeedback : MonoBehaviour
         Camera cam = Camera.main;
         if (cam == null)
             return;
-        if (style == null)
-            style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
 
+        SuStyle.Begin();
         DrawBars(cam);
         DrawNumbers(cam);
         DrawParty();
+        SuStyle.End();
     }
 
     Vector2 ToScreen(Camera cam, Vector2 world)
     {
         Vector3 p = cam.WorldToScreenPoint(world);
-        return new Vector2(p.x, Screen.height - p.y);
+        //in the scaled layout space used by the UI
+        return new Vector2(p.x, Screen.height - p.y) / SuStyle.Scale;
     }
 
     //health colours: coral when low, sunny in the middle, mint when full
@@ -212,7 +213,8 @@ public class CombatFeedback : MonoBehaviour
             float fraction = (float)f.Health / f.maxHealth;
             float width = Mathf.Clamp(f.maxHealth * 10f, 34f, 74f);
             //whole pixels, otherwise the bar shimmers as it moves
-            Rect rect = new Rect(Mathf.Round(screen.x - width * 0.5f), Mathf.Round(screen.y - 5f), width, 9f);
+            float px = SuStyle.Scale;   //snap to real pixels or the bar shimmers
+            Rect rect = new Rect(Mathf.Round((screen.x - width * 0.5f) * px) / px, Mathf.Round((screen.y - 5f) * px) / px, width, 9f);
             SuStyle.Bar(rect, fraction, BarColor(fraction), 2f);
         }
     }
