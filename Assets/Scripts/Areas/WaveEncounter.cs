@@ -76,6 +76,13 @@ public class WaveEncounter : MonoBehaviour
 
     public bool IsFinished => phase == Phase.Finished;
 
+    //for picking a game back up after the waves were already won
+    public void MarkFinished()
+    {
+        phase = Phase.Finished;
+        waveIndex = waves.Length;
+    }
+
     //progress: every enemy in every wave, and how many have been beaten so far
     int killed;
     int milestone;

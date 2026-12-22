@@ -17,6 +17,9 @@ public class AreaManager : MonoBehaviour
 
     public Area Current { get; private set; }
 
+    //raised once the traveller has landed in the new area (the screen is still covered)
+    public event System.Action<Area> Arrived;
+
     bool busy;
     float fade;
     Texture2D black;
@@ -47,10 +50,20 @@ public class AreaManager : MonoBehaviour
             StartCoroutine(Travel(area, spawn, traveller));
     }
 
-    IEnumerator Travel(Area area, Vector3 spawn, Fighter traveller)
+    //same as GoTo but with no fade out first: the screen is covered at once, then opens. For picking a game back up
+    public void JumpTo(Area area, Vector3 spawn, Fighter traveller)
+    {
+        if (!busy && area != null)
+            StartCoroutine(Travel(area, spawn, traveller, true));
+    }
+
+    IEnumerator Travel(Area area, Vector3 spawn, Fighter traveller, bool instant = false)
     {
         busy = true;
-        yield return Fade(1f);
+        if (instant)
+            fade = 1f;
+        else
+            yield return Fade(1f);
 
         CarryRigidbodyPickup carried = null;
         CarryRigidbody carrier = traveller.GetComponent<CarryRigidbody>();
@@ -78,6 +91,8 @@ public class AreaManager : MonoBehaviour
             if (body != null)
                 body.linearVelocity = Vector2.zero;
         }
+
+        Arrived?.Invoke(area);
 
         //let physics settle for a moment before handing control back
         yield return new WaitForSeconds(0.1f);

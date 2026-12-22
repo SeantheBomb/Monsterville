@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Steven Universe/Level 1.unity
+    guid: cc721d672d188044ca2fcf1819975e0d
+  - enabled: 1
     path: Assets/Scenes/Monsterville Levels/_MainMenu.unity
     guid: fd00e0e844a335942886c8158de3dabc
   - enabled: 1
@@ -27,3 +30,4 @@ EditorBuildSettings:
     path: Assets/Scenes/Monsterville Levels/x_End.unity
     guid: 29f639eb06569a640909a111d34c3270
   m_configObjects: {}
+  m_UseUCBPForAssetBundles: 0

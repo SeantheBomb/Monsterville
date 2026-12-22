@@ -36,6 +36,8 @@ public class CombatFeedback : MonoBehaviour
         {
             GameObject go = new GameObject("Combat Feedback");
             instance = go.AddComponent<CombatFeedback>();
+            //it is made once when the game starts, so it has to outlive scene reloads (replaying after a game over)
+            DontDestroyOnLoad(go);
         }
         return instance;
     }

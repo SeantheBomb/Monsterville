@@ -69,3 +69,4 @@ The boss is built from your four sprites (head, mane, body segment, tail) and cu
 - **Platform** art, 112x16 and 80x16, matching the temple (a bench, shelf or crates). Currently flat cream bars.
 - **Frozen freezer**: the freezer hitting the boss, a quick cold flash, 48x48, 4 frames.
 - **Victory pose** for the three Gems (listed in section 8), because this is where it plays.
+- **Game over screen** ("You died" + Replay), optional: a sad Steven portrait, 96x96, 2 frames, to sit above the words. Currently it is a plum screen with a pink star.

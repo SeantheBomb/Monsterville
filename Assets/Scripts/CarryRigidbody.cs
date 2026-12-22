@@ -34,6 +34,7 @@ public class CarryRigidbody : MonoBehaviour
     [SerializeField] float aimWidth = 0.08f;
 
     IMotor mover;
+    Fighter fighter;
     Collider2D myCollider;
     Rigidbody2D myBody;
 
@@ -50,6 +51,15 @@ public class CarryRigidbody : MonoBehaviour
     public bool IsCarrying => carry != null;
     //what's being held right now (null if nothing). Area gates check this and carry it through
     public CarryRigidbodyPickup Carried => carry;
+
+    //puts something straight into our hands (used when a saved game is restored)
+    public void Hold(CarryRigidbodyPickup thing)
+    {
+        thing.Pickup(this);
+        carry = thing;
+        charging = false;
+        chargeTime = 0f;
+    }
 
     int facing => mover != null ? mover.Facing : 1;
 
@@ -82,6 +92,7 @@ public class CarryRigidbody : MonoBehaviour
     void Start()
     {
         mover = GetComponent<IMotor>();
+        fighter = GetComponent<Fighter>();
         myCollider = GetComponent<Collider2D>();
         myBody = GetComponent<Rigidbody2D>();
 
@@ -114,6 +125,15 @@ public class CarryRigidbody : MonoBehaviour
 
     private void Update()
     {
+        //a fallen fighter can't grab or throw anything
+        if (fighter != null && !fighter.IsAlive)
+        {
+            charging = false;
+            pressInput = false;
+            releaseInput = false;
+            return;
+        }
+
         if (Input.GetKeyDown(pickUp))
         {
             //while carrying, a fresh press starts the charge. Otherwise it's a pickup attempt

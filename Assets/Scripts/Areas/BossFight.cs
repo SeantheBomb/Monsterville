@@ -30,6 +30,8 @@ public class BossFight : MonoBehaviour
     Vector3 camLocalPosition;
     float oldCameraSize;
     Vector3 camVelocity;
+    Vector3 camPosition;
+    bool snapCamera;
     float sizeVelocity;
     float startTime;
     bool started, won;
@@ -54,11 +56,12 @@ public class BossFight : MonoBehaviour
         cam = Camera.main;
         if (cam != null)
         {
-            //the camera lets go of Steven for this fight and frames both him and the boss instead
+            //the camera stops following Steven for this fight and frames both him and the boss instead
             oldCameraSize = cam.orthographicSize;
             camParent = cam.transform.parent;
             camLocalPosition = cam.transform.localPosition;
-            cam.transform.SetParent(null, true);
+            camPosition = cam.transform.position;
+            snapCamera = true;
             cam.orthographicSize = cameraSize;
         }
         //one frame later, once everything in the new area has finished waking up
@@ -73,10 +76,7 @@ public class BossFight : MonoBehaviour
         {
             cam.orthographicSize = oldCameraSize;
             if (camParent != null)
-            {
-                cam.transform.SetParent(camParent, false);
                 cam.transform.localPosition = camLocalPosition;
-            }
         }
         if (boss != null)
             boss.Defeated -= OnDefeated;
@@ -150,7 +150,15 @@ public class BossFight : MonoBehaviour
         float x = Mathf.Clamp((player.Position.x + other) * 0.5f, arenaX - 17f + halfWidth, arenaX + 17f - halfWidth);
         if (halfWidth >= 17f) x = arenaX;
         Vector3 target = new Vector3(x, floorY + size - 1.3f, cam.transform.position.z);
-        cam.transform.position = Vector3.SmoothDamp(cam.transform.position, target, ref camVelocity, 0.25f);
+        //the camera stays Steven's child but is placed by hand each frame, from its own remembered position
+        if (snapCamera)
+        {
+            camPosition = target;
+            camVelocity = Vector3.zero;
+            snapCamera = false;
+        }
+        camPosition = Vector3.SmoothDamp(camPosition, target, ref camVelocity, 0.25f);
+        cam.transform.position = camPosition;
     }
 
     //if the freezer ends up somewhere Steven can't get to, it comes back to him
