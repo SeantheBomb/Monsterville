@@ -137,7 +137,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Fighter
   team: 1
   displayName: Centipede
-  maxHealth: 2
+  maxHealth: 3
   invulnerableAfterHit: 0.4
   respawnAfterDeath: -1
   attacks:
@@ -155,8 +155,11 @@ MonoBehaviour:
   blockedDamageMultiplier: 0
   corpseTime: 1
   vanishAfterDeath: 1
+  destroyOnVanish: 1
   deathEffect: {fileID: 3092793783344448190, guid: 4d3b809a41f2104498907324ec60c13e, type: 3}
+  effectLead: 0.1
   tintFeedback: 1
+  showFloatingBar: 1
   baseColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &6863237896006104478
 MonoBehaviour:
@@ -165,7 +168,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3376699433364881295}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76c98f4854557624487928c9592da98b, type: 3}
   m_Name: 

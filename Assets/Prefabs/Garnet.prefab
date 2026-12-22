@@ -113,7 +113,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4667cfcc39268a4caa2bce2cde7b965, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlatformerMotor
-  speed: 4.5
+  speed: 3.8
   jumpHeight: 1
   jumpClearance: 0.15
   timeToApex: 0.3
@@ -137,26 +137,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Fighter
   team: 0
   displayName: Garnet
-  maxHealth: 8
+  maxHealth: 12
   invulnerableAfterHit: 0.4
   respawnAfterDeath: -1
   attacks:
-  - name: Punch
-    startup: 0.12
-    active: 0.14
-    recovery: 0.25
+  - name: Heavy Punch
+    startup: 0.2
+    active: 0.15
+    recovery: 0.35
     comboWindow: 0.25
-    damage: 1
-    knockback: {x: 4.5, y: 3}
-    hitstun: 0.3
-    reach: 0.7
+    damage: 2
+    knockback: {x: 7, y: 3.5}
+    hitstun: 0.45
+    reach: 0.8
     height: 1.4
     moveSpeedScale: 0
   blockedDamageMultiplier: 0
   corpseTime: 1
   vanishAfterDeath: 0
+  destroyOnVanish: 1
   deathEffect: {fileID: 0}
+  effectLead: 0.1
   tintFeedback: 1
+  showFloatingBar: 0
+  weaponSprite: {fileID: 21300000, guid: a99ec5a5db07e944596b06048adf37ef, type: 3}
+  weaponStyle: 3
+  weaponScale: 1
   baseColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &2096041853505342199
 MonoBehaviour:
@@ -170,11 +176,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46e756aba04c24644b1ee8396172d24e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GemBrain
+  role: 1
   leader: {fileID: 0}
-  followDistance: 2.5
-  sightRange: 14
-  blockChance: 0.8
-  retreatHealth: 0.35
+  sightRange: 16
+  preference: 3
+  approach: 1
+  leash: 5
+  claimPenalty: 12
+  blockChance: 0.95
+  retreatHealth: 0.12
+  kiteTime: 0
+  attackPause: 0.3
+  spacing: 1.4
+  idleOffset: 1.6
   thinkInterval: 0.12
 --- !u!1 &5930305902727211886
 GameObject:

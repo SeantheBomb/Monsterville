@@ -1,27 +1,58 @@
+using System.Collections.Generic;
 using UnityEngine;
 
+public enum GemRole { Custom, Tank, Flanker, Brawler }
+
+//which enemy a Gem likes to go for
+public enum TargetPreference { Nearest, Weakest, Strongest, NearestToLeader }
+
+//which side of the enemy a Gem tries to stand on
+public enum ApproachSide { Nearest, LeaderSide, FarSide }
+
 //A Crystal Gem fighting on its own. Same rules as a player (it only uses the Fighter's Move / Jump / Attack / SetBlocking)
-//but it plays smarter than a centipede:
-// - picks its target by how dangerous and how hurt it is, not just who is closest, and helps whoever is in trouble
-// - keeps just outside the enemy's reach until it can hit, instead of walking into punches
-// - blocks when an enemy is winding up a punch at it
-// - backs off to recover when low on health, and returns to the party when there is nothing to fight
-// - jumps over things in its way
-//Switch it off and turn a PlayerBrain on and the same Gem is playable.
+//but it plays smarter than a centipede, and every Gem plays differently because of its role:
+//  Tank     holds the line between the enemies and the leader, blocks a lot, soaks hits for the others.
+//  Flanker  circles round to the far side of the pack, goes for the weak ones and hit-and-runs.
+//  Brawler  charges in at whatever is hardest to deal with and keeps swinging.
+//The team part: Gems claim targets so two of them don't go for the same enemy, keep apart from each other,
+//and rest in their own spot around the leader when there is nothing to fight.
+//Switch the brain off and turn a PlayerBrain on and the same Gem is playable.
 public class GemBrain : FighterBrain
 {
 
+    static readonly List<GemBrain> all = new List<GemBrain>();
+
+    [Tooltip("Pick a role then use the component menu 'Apply Role Preset' to fill in the numbers below")]
+    public GemRole role = GemRole.Custom;
+
     [Tooltip("Who to stay near when there is nothing to fight. Found automatically (the player) if left empty")]
     public Fighter leader;
-    public float followDistance = 2.5f;
-    public float sightRange = 14f;
+    public float sightRange = 16f;
 
-    [Header("Skill")]
+    [Header("Choosing a fight")]
+    public TargetPreference preference = TargetPreference.Nearest;
+    public ApproachSide approach = ApproachSide.Nearest;
+    //won't go further than this from the leader to chase something (the tank stays close, the others roam)
+    public float leash = 12f;
+    //how strongly it avoids an enemy another Gem has already claimed
+    public float claimPenalty = 12f;
+
+    [Header("Fighting style")]
     //0 = never blocks, 1 = always blocks a telegraphed hit
-    [Range(0f, 1f)] public float blockChance = 0.8f;
-    //retreats when health is at or below this fraction
-    [Range(0f, 1f)] public float retreatHealth = 0.35f;
-    //a short pause between decisions so it doesn't look robotic
+    [Range(0f, 1f)] public float blockChance = 0.6f;
+    //retreats to the leader when health is at or below this fraction
+    [Range(0f, 1f)] public float retreatHealth = 0.3f;
+    //after every attack, backs off for this long (hit and run). 0 = stands and trades
+    public float kiteTime = 0f;
+    //rest between attacks
+    public float attackPause = 0.15f;
+
+    [Header("Team")]
+    //stays at least this far from other Gems while walking about
+    public float spacing = 1.6f;
+    //where it waits when there is nothing to fight: this far from the leader towards the middle of the arena
+    //(positive = in front of the leader, negative = behind)
+    public float idleOffset = 1.5f;
     public float thinkInterval = 0.12f;
 
     Fighter target;
@@ -29,6 +60,49 @@ public class GemBrain : FighterBrain
     bool retreating;
     float stuckTime;
     float lastX;
+    float nextAttackAllowed;
+    float kiteUntil;
+    FighterState lastState;
+
+    public Fighter Target => target;
+
+    //----- roles -----
+
+    [ContextMenu("Apply Role Preset")]
+    public void ApplyRolePreset()
+    {
+        switch (role)
+        {
+            case GemRole.Tank:
+                preference = TargetPreference.NearestToLeader;
+                approach = ApproachSide.LeaderSide;
+                leash = 5f; blockChance = 0.95f; retreatHealth = 0.12f; kiteTime = 0f; attackPause = 0.3f;
+                spacing = 1.4f; idleOffset = 1.6f; claimPenalty = 12f;
+                break;
+            case GemRole.Flanker:
+                preference = TargetPreference.Weakest;
+                approach = ApproachSide.FarSide;
+                leash = 14f; blockChance = 0.5f; retreatHealth = 0.45f; kiteTime = 0.5f; attackPause = 0.05f;
+                spacing = 2.2f; idleOffset = -2.5f; claimPenalty = 12f;
+                break;
+            case GemRole.Brawler:
+                preference = TargetPreference.Strongest;
+                approach = ApproachSide.Nearest;
+                leash = 10f; blockChance = 0.2f; retreatHealth = 0.2f; kiteTime = 0f; attackPause = 0f;
+                spacing = 1.8f; idleOffset = 3f; claimPenalty = 12f;
+                break;
+        }
+    }
+
+    //----- setup -----
+
+    protected override void Awake()
+    {
+        base.Awake();
+    }
+
+    private void OnEnable() { all.Add(this); }
+    private void OnDisable() { all.Remove(this); }
 
     private void Start()
     {
@@ -38,10 +112,21 @@ public class GemBrain : FighterBrain
                     leader = f;
     }
 
+    //----- each frame -----
+
     private void Update()
     {
         if (!fighter.IsAlive)
             return;
+
+        //hit-and-run: the moment an attack ends, start backing off
+        if (lastState == FighterState.Attack && fighter.State != FighterState.Attack)
+        {
+            nextAttackAllowed = Time.time + attackPause;
+            if (kiteTime > 0f)
+                kiteUntil = Time.time + kiteTime;
+        }
+        lastState = fighter.State;
 
         //being hit or mid-attack is the Fighter's business
         if (fighter.State == FighterState.Hurt || fighter.State == FighterState.Attack)
@@ -58,18 +143,18 @@ public class GemBrain : FighterBrain
                 retreating = false;
         }
 
-        if (target == null)
+        if (target == null || !target.IsAlive)
         {
-            Follow();
+            fighter.SetBlocking(false);
+            GoTo(HomeX());
             return;
         }
 
         float dx = target.Position.x - fighter.Position.x;
         float dir = Mathf.Sign(dx);
         float gap = Mathf.Abs(dx) - HalfWidth(fighter) - HalfWidth(target);
-        float theirReach = target.Reach + 0.1f;
 
-        //1. someone is about to hit us from the front: put the guard up
+        //1. an enemy is about to hit us from the front: guard
         if (IncomingHit(target, dir) && Random.value < blockChance * Time.deltaTime * 20f)
         {
             fighter.Move(0f);
@@ -79,16 +164,25 @@ public class GemBrain : FighterBrain
         }
         fighter.SetBlocking(false);
 
-        //2. hurt: keep away from the enemy
+        //2. hurt: fall back to the leader and let the others cover
         if (retreating)
         {
-            fighter.Move(-dir);
-            AvoidObstacles(-dir);
+            if (leader != null && leader != fighter && Mathf.Abs(leader.Position.x - fighter.Position.x) > 2.5f)
+                GoTo(leader.Position.x);
+            else
+                fighter.Move(-dir);
             return;
         }
 
-        //3. close enough: hit. A just-hit enemy can't hit back, so press the attack
-        if (gap <= fighter.Reach * 0.8f)
+        //3. hit-and-run: just attacked, back off a moment
+        if (Time.time < kiteUntil)
+        {
+            fighter.Move(-dir);
+            return;
+        }
+
+        //4. in range: hit
+        if (gap <= fighter.Reach * 0.85f && Time.time >= nextAttackAllowed)
         {
             fighter.Move(0f);
             fighter.Motor.Face((int)dir);
@@ -96,26 +190,91 @@ public class GemBrain : FighterBrain
             return;
         }
 
-        //4. enemy is about to swing and we're in its range but can't reach it: step back out of it
-        if (target.IsWindingUp && gap < theirReach + 0.2f)
+        //5. enemy is winding up and we're in its range but can't reach it yet: step out of it
+        if (target.IsWindingUp && gap < target.Reach + 0.2f && gap > fighter.Reach * 0.85f)
         {
             fighter.Move(-dir);
             return;
         }
 
-        //5. otherwise close in, and jump up if the target is on a ledge above us
-        fighter.Move(dir);
-        AvoidObstacles(dir);
+        //6. close in to the spot this role likes, on the side of the enemy this role likes
+        GoTo(AttackSpot(dir), true);
         if (target.Position.y - fighter.Position.y > 0.9f && fighter.Motor.IsGrounded)
             fighter.Jump();
         fighter.SetJumpHeld(true);
     }
 
-    //the enemy to fight: the one most worth hitting. Closer, weaker and the ones threatening a teammate score higher
+    //where to stand to fight this enemy: just inside our reach, on our preferred side of it
+    float AttackSpot(float directDir)
+    {
+        float standOff = HalfWidth(fighter) + HalfWidth(target) + fighter.Reach * 0.6f;
+        float side = -directDir;   //default: the side we are already on
+        if (leader != null && leader != fighter)
+        {
+            float towardLeader = Mathf.Sign(leader.Position.x - target.Position.x);
+            if (approach == ApproachSide.LeaderSide)
+                side = towardLeader == 0f ? side : towardLeader;
+            else if (approach == ApproachSide.FarSide)
+                side = towardLeader == 0f ? side : -towardLeader;
+        }
+        float spot = target.Position.x + side * standOff;
+
+        //don't stack on another Gem: shift along if one is already there
+        foreach (GemBrain other in all)
+        {
+            if (other == this || !other.fighter.IsAlive)
+                continue;
+            float otherX = other.fighter.Position.x;
+            if (Mathf.Abs(otherX - spot) < spacing * 0.5f)
+                spot += (spot >= otherX ? 1f : -1f) * spacing * 0.5f;
+        }
+        return spot;
+    }
+
+    //where to wait when nothing is going on: our own slot around the leader, towards the middle of the arena
+    float HomeX()
+    {
+        if (leader == null || leader == fighter || !leader.IsAlive)
+            return fighter.Position.x;
+        float middle = AreaManager.Instance != null && AreaManager.Instance.Current != null
+            ? AreaManager.Instance.Current.transform.position.x : leader.Position.x;
+        float forward = Mathf.Sign(middle - leader.Position.x);
+        if (forward == 0f)
+            forward = 1f;
+        float spot = leader.Position.x + forward * idleOffset;
+        foreach (GemBrain other in all)
+        {
+            if (other == this || !other.fighter.IsAlive)
+                continue;
+            float otherX = other.fighter.Position.x;
+            if (Mathf.Abs(otherX - spot) < spacing * 0.6f)
+                spot += (spot >= otherX ? 1f : -1f) * spacing * 0.6f;
+        }
+        return spot;
+    }
+
+    //walk to an x position, hopping if blocked. Stops when close enough
+    void GoTo(float x, bool eager = false)
+    {
+        float dx = x - fighter.Position.x;
+        if (Mathf.Abs(dx) < (eager ? 0.05f : 0.3f))
+        {
+            fighter.Move(0f);
+            fighter.SetJumpHeld(false);
+            return;
+        }
+        fighter.Move(Mathf.Sign(dx));
+        AvoidObstacles();
+    }
+
+    //----- picking a fight -----
+
+    //the enemy this Gem wants most: its preference, its leash, and whether a teammate already has it
     Fighter PickTarget()
     {
         Fighter best = null;
         float bestScore = float.MinValue;
+        float leaderX = leader != null ? leader.Position.x : fighter.Position.x;
         foreach (Fighter other in Fighter.All)
         {
             if (!other.IsAlive || !fighter.IsEnemy(other))
@@ -124,14 +283,36 @@ public class GemBrain : FighterBrain
             if (distance > sightRange)
                 continue;
 
-            float score = -distance;
-            score += (1f - (float)other.Health / other.maxHealth) * 2f;
-            //keeping hold of the current target stops it dithering between two
+            float score = -distance * 0.5f;
+            float health01 = (float)other.Health / other.maxHealth;
+            switch (preference)
+            {
+                case TargetPreference.Nearest:
+                    score -= distance * 0.8f;
+                    break;
+                case TargetPreference.Weakest:
+                    score += (1f - health01) * 4f - other.Health * 0.5f;
+                    break;
+                case TargetPreference.Strongest:
+                    score += other.Health * 1.2f + (other.IsWindingUp ? 1f : 0f);
+                    break;
+                case TargetPreference.NearestToLeader:
+                    score += Mathf.Max(0f, 6f - Mathf.Abs(other.Position.x - leaderX)) * 0.9f;
+                    break;
+            }
+
+            //stay within the leash of the leader
+            score -= Mathf.Max(0f, Mathf.Abs(other.Position.x - leaderX) - leash) * 1.2f;
+
+            //someone else is already on this one: look for another unless it's the only choice
+            foreach (GemBrain mate in all)
+                if (mate != this && mate.fighter.IsAlive && mate.target == other)
+                    score -= claimPenalty;
+
+            //keep hold of the current target so it doesn't dither
             if (other == target)
-                score += 1f;
-            //enemies close to the leader are a danger to them
-            if (leader != null && leader.IsAlive)
-                score += Mathf.Max(0f, 3f - Mathf.Abs(other.Position.x - leader.Position.x));
+                score += 1.2f;
+
             if (score > bestScore)
             {
                 bestScore = score;
@@ -152,27 +333,8 @@ public class GemBrain : FighterBrain
         return gap < enemy.Reach + 0.25f;
     }
 
-    //nothing to fight: stay with the leader
-    void Follow()
-    {
-        fighter.SetBlocking(false);
-        if (leader == null || !leader.IsAlive)
-        {
-            fighter.Move(0f);
-            return;
-        }
-        float dx = leader.Position.x - fighter.Position.x;
-        if (Mathf.Abs(dx) > followDistance)
-        {
-            fighter.Move(Mathf.Sign(dx));
-            AvoidObstacles(Mathf.Sign(dx));
-        }
-        else
-            fighter.Move(0f);
-    }
-
     //if we're pushing against something and not getting anywhere, hop
-    void AvoidObstacles(float dir)
+    void AvoidObstacles()
     {
         float x = fighter.Position.x;
         if (Mathf.Abs(x - lastX) < 0.005f && fighter.Motor.IsGrounded)

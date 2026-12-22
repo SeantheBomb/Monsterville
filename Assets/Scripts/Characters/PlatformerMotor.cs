@@ -59,6 +59,7 @@ public class PlatformerMotor : MonoBehaviour, IMotor
     public bool IsGrounded => isGrounded;
     public Vector2 Velocity => rb != null ? rb.linearVelocity : Vector2.zero;
     public Collider2D Body => col;
+    public Vector2 PhysicsPosition => rb != null ? rb.position : (Vector2)transform.position;
 
     //gravity (units/s^2) that makes a jump to apexHeight take timeToApex to peak
     public static float JumpGravity(float apexHeight, float timeToApex)

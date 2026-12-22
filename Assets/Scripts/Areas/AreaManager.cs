@@ -99,9 +99,12 @@ public class AreaManager : MonoBehaviour
         if (fade <= 0f)
             return;
         GUI.depth = -100;
-        GUI.color = new Color(1f, 1f, 1f, fade);
+        //the screen fills with plum while a big pink star swells and spins over it
+        GUI.color = new Color(SuStyle.Plum.r, SuStyle.Plum.g, SuStyle.Plum.b, Mathf.Clamp01(fade * 1.3f));
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), black);
         GUI.color = Color.white;
+        float size = Screen.height * 2.4f * fade * fade;
+        SuStyle.Shape(SuStyle.StarTexture, new Rect((Screen.width - size) * 0.5f, (Screen.height - size) * 0.5f, size, size), new Color(SuStyle.Rose.r, SuStyle.Rose.g, SuStyle.Rose.b, fade), fade * 70f);
     }
 
 }

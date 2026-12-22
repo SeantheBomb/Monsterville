@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 //Makes fights readable before any art exists: impact sparks, a slash where a punch swings, floating damage numbers,
-//health bars over everyone's head and a party health panel. Everything is drawn from code, so it works with the
-//placeholder sprites and keeps working when the real animations arrive.
+//health bars over the enemies and a party health panel. Everything is drawn from code (in the look set by SuStyle), so
+//it works with the placeholder sprites and keeps working when the real animations arrive.
 //Fighters just call the static methods (Hit, Block, Swing, Puff). The one instance of this creates itself.
 public class CombatFeedback : MonoBehaviour
 {
@@ -65,18 +65,19 @@ public class CombatFeedback : MonoBehaviour
 
     //----- what fighters call -----
 
-    //a hit that hurt: red-orange sparks flying away from the attacker and the damage number
+    //a hit that hurt: a pop of stars flying away from the attacker and the damage number
     public static void Hit(Vector2 point, Vector2 above, int damage, int awayDirection, bool killed)
     {
-        Instance().Burst(point, awayDirection, 9, new Color(1f, 0.85f, 0.2f), new Color(1f, 0.3f, 0.2f), 4.5f);
-        Instance().Number(above, killed ? "-" + damage + "!" : "-" + damage, new Color(1f, 0.35f, 0.3f), killed ? 34 : 28);
+        Instance().Burst(point, awayDirection, killed ? 10 : 7, SuStyle.StarYellow, SuStyle.Rose, 4.5f);
+        Instance().Number(above, killed ? "-" + damage + "!" : "-" + damage, SuStyle.Coral, killed ? 36 : 30);
     }
 
-    //a hit that was blocked: blue sparks and BLOCK
+    //a hit that was blocked: a pink bubble pops up (Steven's shield) with a few blue stars and BLOCK
     public static void Block(Vector2 point, Vector2 above, int awayDirection)
     {
-        Instance().Burst(point, awayDirection, 7, new Color(0.7f, 0.9f, 1f), new Color(0.3f, 0.6f, 1f), 3.5f);
-        Instance().Number(above, "BLOCK", new Color(0.55f, 0.8f, 1f), 24);
+        Instance().Bubble(point);
+        Instance().Burst(point, awayDirection, 4, Color.white, SuStyle.Sky, 3f, false);
+        Instance().Number(above, "BLOCK!", SuStyle.Sky, 26);
     }
 
     //the swing of a punch (a faint slash over the hitbox). Only needed while there's no Punch animation to show it
@@ -98,34 +99,44 @@ public class CombatFeedback : MonoBehaviour
 
     //----- sparks -----
 
-    void Burst(Vector2 point, int direction, int count, Color a, Color b, float speed)
+    void Burst(Vector2 point, int direction, int count, Color a, Color b, float speed, bool flash = true)
     {
         for (int i = 0; i < count; i++)
         {
             Vector2 velocity = new Vector2(direction * Random.Range(0.3f, 1f), Random.Range(-0.3f, 1f)).normalized * Random.Range(speed * 0.4f, speed);
-            Spawn(point, velocity, Color.Lerp(a, b, Random.value), Random.Range(0.35f, 0.7f), Random.Range(0.3f, 0.6f), 9f);
+            Spawn(point, velocity, Color.Lerp(a, b, Random.value), Random.Range(0.55f, 1.0f), Random.Range(0.35f, 0.7f), 9f, SuStyle.StarSprite, 0.2f, Random.Range(-360f, 360f));
         }
-        //a bright flash at the point of impact
-        Spawn(point, Vector2.zero, Color.white, 1.6f, 0.12f, 0f);
+        //a big star pops at the point of impact
+        if (flash)
+            Spawn(point, Vector2.zero, Color.white, 3f, 0.16f, 0f, SuStyle.StarSprite, 1.2f, 90f);
     }
 
+    //Steven's bubble: a round pink shield that swells and pops
+    void Bubble(Vector2 point)
+    {
+        Spawn(point, Vector2.zero, new Color(SuStyle.Rose.r, SuStyle.Rose.g, SuStyle.Rose.b, 0.55f), 3.2f, 0.28f, 0f, SuStyle.CircleSprite, 6f, 0f);
+        Spawn(point, Vector2.zero, new Color(1f, 1f, 1f, 0.8f), 1.2f, 0.2f, 0f, SuStyle.StarSprite, 2.4f, 0f);
+    }
+
+    //a poof of soft cream clouds
     void Smoke(Vector2 center)
     {
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < 9; i++)
         {
-            float shade = Random.Range(0.75f, 1f);
             Vector2 velocity = new Vector2(Random.Range(-1.6f, 1.6f), Random.Range(0.2f, 1.8f));
-            Spawn(center + Random.insideUnitCircle * 0.2f, velocity, new Color(shade, shade, shade), Random.Range(1.3f, 2.4f), Random.Range(0.4f, 0.7f), -1.5f);
+            Color c = Color.Lerp(SuStyle.Cream, new Color(0.85f, 0.8f, 1f), Random.value);
+            Spawn(center + Random.insideUnitCircle * 0.2f, velocity, c, Random.Range(1.8f, 3f), Random.Range(0.4f, 0.7f), -1.5f, SuStyle.CircleSprite, 0.4f, 0f);
         }
+        Spawn(center, new Vector2(0f, 0.6f), SuStyle.StarYellow, 1.2f, 0.5f, 0f, SuStyle.StarSprite, 0.3f, 120f);
     }
 
-    void Spawn(Vector2 position, Vector2 velocity, Color color, float scale, float life, float gravity)
+    void Spawn(Vector2 position, Vector2 velocity, Color color, float scale, float life, float gravity, Sprite sprite = null, float endScale = 0.3f, float spin = 0f)
     {
         GameObject go = new GameObject("fx");
         go.transform.position = position;
         go.transform.localScale = Vector3.one * scale;
         SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = White();
+        sr.sprite = sprite != null ? sprite : White();
         sr.color = color;
         sr.sortingOrder = 50;
         FxParticle p = go.AddComponent<FxParticle>();
@@ -133,6 +144,8 @@ public class CombatFeedback : MonoBehaviour
         p.gravity = gravity;
         p.life = life;
         p.startScale = scale;
+        p.endScale = endScale;
+        p.spin = spin;
         p.color = color;
     }
 
@@ -143,12 +156,11 @@ public class CombatFeedback : MonoBehaviour
         go.transform.localScale = new Vector3(size.x * 4f, size.y * 0.35f, 1f);
         go.transform.rotation = Quaternion.Euler(0, 0, -direction * 20f);
         SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = White();
-        sr.color = new Color(1f, 1f, 1f, 0.55f);
+        sr.sprite = SuStyle.DiamondSprite;
+        sr.color = new Color(SuStyle.Cream.r, SuStyle.Cream.g, SuStyle.Cream.b, 0.7f);
         sr.sortingOrder = 49;
         FxParticle p = go.AddComponent<FxParticle>();
         p.life = Mathf.Max(duration, 0.1f);
-        p.startScale = 0f;
         p.keepScale = true;
         p.color = sr.color;
     }
@@ -162,6 +174,9 @@ public class CombatFeedback : MonoBehaviour
 
     private void OnGUI()
     {
+        //draw once per frame, after everything has moved
+        if (Event.current.type != EventType.Repaint)
+            return;
         Camera cam = Camera.main;
         if (cam == null)
             return;
@@ -179,39 +194,26 @@ public class CombatFeedback : MonoBehaviour
         return new Vector2(p.x, Screen.height - p.y);
     }
 
-    void Fill(Rect rect, Color color)
-    {
-        GUI.color = color;
-        GUI.DrawTexture(rect, pixel);
-        GUI.color = Color.white;
-    }
-
-    void Bar(Rect rect, float fraction, Color fill)
-    {
-        Fill(new Rect(rect.x - 1, rect.y - 1, rect.width + 2, rect.height + 2), new Color(0, 0, 0, 0.85f));
-        Fill(rect, new Color(0.25f, 0.05f, 0.05f, 0.9f));
-        Fill(new Rect(rect.x, rect.y, rect.width * Mathf.Clamp01(fraction), rect.height), fill);
-    }
-
+    //health colours: coral when low, sunny in the middle, mint when full
     static Color BarColor(float fraction)
     {
-        return fraction > 0.5f ? Color.Lerp(new Color(1f, 0.85f, 0.2f), new Color(0.3f, 0.9f, 0.3f), (fraction - 0.5f) * 2f)
-                               : Color.Lerp(new Color(0.95f, 0.2f, 0.2f), new Color(1f, 0.85f, 0.2f), fraction * 2f);
+        return fraction > 0.5f ? Color.Lerp(SuStyle.StarYellow, SuStyle.Mint, (fraction - 0.5f) * 2f)
+                               : Color.Lerp(SuStyle.Coral, SuStyle.StarYellow, fraction * 2f);
     }
 
-    //a small health bar over everyone's head
+    //a small health bar over the fighters that ask for one (the enemies)
     void DrawBars(Camera cam)
     {
         foreach (Fighter f in Fighter.All)
         {
-            if (!f.IsAlive || f.Motor == null || f.Motor.Body == null)
+            if (!f.showFloatingBar || !f.IsAlive || f.Motor == null || f.Motor.Body == null)
                 continue;
-            Bounds b = f.Motor.Body.bounds;
-            Vector2 screen = ToScreen(cam, new Vector2(b.center.x, b.max.y + 0.18f));
+            Vector2 screen = ToScreen(cam, f.DrawnAbove(0.2f));
             float fraction = (float)f.Health / f.maxHealth;
-            float width = Mathf.Clamp(f.maxHealth * 7f, 36f, 80f);
-            Rect rect = new Rect(screen.x - width * 0.5f, screen.y - 3f, width, 6f);
-            Bar(rect, fraction, f.team == Team.Gems ? Color.Lerp(BarColor(fraction), new Color(0.4f, 0.8f, 1f), 0.35f) : BarColor(fraction));
+            float width = Mathf.Clamp(f.maxHealth * 10f, 34f, 74f);
+            //whole pixels, otherwise the bar shimmers as it moves
+            Rect rect = new Rect(Mathf.Round(screen.x - width * 0.5f), Mathf.Round(screen.y - 5f), width, 9f);
+            SuStyle.Bar(rect, fraction, BarColor(fraction), 2f);
         }
     }
 
@@ -221,48 +223,74 @@ public class CombatFeedback : MonoBehaviour
         {
             FloatingText t = texts[i];
             float age = Time.time - t.start;
-            if (age > 0.9f)
+            if (age > 0.95f)
             {
                 texts.RemoveAt(i);
                 continue;
             }
-            Vector2 screen = ToScreen(cam, t.position + Vector2.up * (age * 1.3f));
-            //pops up big then settles
-            style.fontSize = Mathf.RoundToInt(t.size * (1f + Mathf.Max(0f, 0.35f - age) * 1.2f));
+            //a little bounce: pops up fast, overshoots, settles, then drifts up and fades
+            Vector2 screen = ToScreen(cam, t.position + Vector2.up * (0.2f + age * 1.1f));
+            float pop = age < 0.12f ? Mathf.Lerp(0.4f, 1.35f, age / 0.12f) : Mathf.Lerp(1.35f, 1f, Mathf.Clamp01((age - 0.12f) / 0.15f));
             Color c = t.color;
-            c.a = 1f - Mathf.Clamp01((age - 0.5f) / 0.4f);
-            Rect rect = new Rect(screen.x - 80, screen.y - 20, 160, 40);
-            style.normal.textColor = new Color(0, 0, 0, c.a);
-            GUI.Label(new Rect(rect.x + 2, rect.y + 2, rect.width, rect.height), t.text, style);
-            style.normal.textColor = c;
-            GUI.Label(rect, t.text, style);
+            c.a = 1f - Mathf.Clamp01((age - 0.6f) / 0.35f);
+            Rect rect = new Rect(screen.x - 90, screen.y - 25, 180, 50);
+            SuStyle.Text(rect, t.text, Mathf.RoundToInt(t.size * pop), c, TextAnchor.MiddleCenter, 3f);
         }
     }
 
-    //top-left: name, bar and numbers for every Gem (and Steven) in the area
+    //top-left: a card for Steven and each Gem. Their own sprite as a portrait in a frame of their gem colour,
+    //their name, a health bar and the numbers. A Gem who has been knocked out is "Poofed" until they return
     void DrawParty()
     {
         float y = 14f;
-        GUIStyle left = new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft };
         foreach (Fighter f in Fighter.All)
         {
             if (f.team != Team.Gems)
                 continue;
+            Color gem = SuStyle.GemColor(f.DisplayName);
+            bool alive = f.IsAlive;
             float fraction = (float)f.Health / f.maxHealth;
-            left.normal.textColor = f.IsAlive ? Color.white : new Color(1, 1, 1, 0.45f);
-            GUI.color = Color.black;
-            GUI.Label(new Rect(15, y + 1, 110, 22), f.DisplayName, left);
-            GUI.color = Color.white;
-            GUI.Label(new Rect(14, y, 110, 22), f.DisplayName, left);
-            Bar(new Rect(122, y + 5, 120, 12), fraction, BarColor(fraction));
-            GUI.Label(new Rect(250, y, 70, 22), f.Health + "/" + f.maxHealth, left);
-            y += 26f;
+            if (!alive)
+                gem = Color.Lerp(gem, new Color(0.6f, 0.6f, 0.65f), 0.75f);
+
+            Rect card = new Rect(16f, y, 286f, 52f);
+            SuStyle.OutlinedPill(card, SuStyle.PlumSoft, gem, 3f, 16f);
+
+            //portrait: the top of the character's current sprite, so it animates with them
+            Rect frame = new Rect(card.x + 5f, card.y + 5f, 42f, 42f);
+            SuStyle.Pill(frame, gem, 13f);
+            SpriteRenderer view = f.GetComponentInChildren<SpriteRenderer>();
+            if (view != null && view.sprite != null)
+            {
+                Sprite sprite = view.sprite;
+                Rect r = sprite.textureRect;
+                float crop = r.height > 40f ? 0.42f : 0.7f;
+                float aspect = r.width / (r.height * crop);
+                float h = 34f, w = Mathf.Min(34f, h * aspect);
+                h = w / aspect;
+                Texture2D tex = sprite.texture;
+                Rect uv = new Rect(r.x / tex.width, (r.y + r.height * (1f - crop)) / tex.height, r.width / tex.width, r.height * crop / tex.height);
+                GUI.color = alive ? Color.white : new Color(1f, 1f, 1f, 0.45f);
+                GUI.DrawTextureWithTexCoords(new Rect(frame.center.x - w * 0.5f, frame.y + 4f + (34f - h) * 0.5f, w, h), tex, uv);
+                GUI.color = Color.white;
+            }
+
+            SuStyle.Text(new Rect(card.x + 56f, card.y + 3f, 150f, 22f), f.DisplayName, 20, alive ? SuStyle.Cream : new Color(1, 1, 1, 0.55f), TextAnchor.MiddleLeft, 2f);
+            //low health: the bar pulses coral
+            Color fill = fraction <= 0.3f ? Color.Lerp(SuStyle.Coral, SuStyle.RoseDeep, Mathf.PingPong(Time.time * 3f, 1f)) : gem;
+            SuStyle.Bar(new Rect(card.x + 58f, card.y + 29f, 146f, 13f), alive ? fraction : 0f, fill, 2f);
+            string numbers = alive ? f.Health + "/" + f.maxHealth : "Poofed!";
+            SuStyle.Text(new Rect(card.x + 212f, card.y + 22f, 70f, 26f), numbers, 17, alive ? SuStyle.Cream : new Color(1, 1, 1, 0.6f), TextAnchor.MiddleLeft, 2f);
+            //the player's own card gets a star
+            if (f.GetComponent<PlayerBrain>() != null && f.GetComponent<PlayerBrain>().enabled)
+                SuStyle.Star(new Rect(card.xMax - 24f, card.y - 4f, 22f, 22f), SuStyle.StarYellow, 12f);
+            y += 62f;
         }
     }
 
 }
 
-//one little square of an effect: drifts, shrinks and fades, then removes itself
+//one little piece of an effect (a star, a puff): drifts, spins, shrinks or swells and fades, then removes itself
 public class FxParticle : MonoBehaviour
 {
 
@@ -271,6 +299,10 @@ public class FxParticle : MonoBehaviour
     public float life = 0.4f;
     public float startScale = 1f;
     public bool keepScale;
+    //how small (or large) it ends up, as a fraction of its start size
+    public float endScale = 0.3f;
+    //spins this many degrees per second
+    public float spin;
     public Color color = Color.white;
 
     float age;
@@ -293,7 +325,9 @@ public class FxParticle : MonoBehaviour
         velocity.y -= gravity * Time.deltaTime;
         transform.position += (Vector3)(velocity * Time.deltaTime);
         if (!keepScale)
-            transform.localScale = Vector3.one * Mathf.Lerp(startScale, startScale * 0.3f, t);
+            transform.localScale = Vector3.one * Mathf.Lerp(startScale, startScale * endScale, t);
+        if (spin != 0f)
+            transform.Rotate(0f, 0f, spin * Time.deltaTime);
         Color c = color;
         c.a = color.a * (1f - t * t);
         if (view != null)

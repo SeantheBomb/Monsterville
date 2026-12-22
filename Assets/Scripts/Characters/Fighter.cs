@@ -74,6 +74,8 @@ public class Fighter : MonoBehaviour
     public float corpseTime = 1f;
     //true = the body disappears after corpseTime (centipedes). False = it stays down, or respawns if respawnAfterDeath is set
     public bool vanishAfterDeath = false;
+    //when the body vanishes, remove it from the scene for good (false = just switch it off)
+    public bool destroyOnVanish = true;
     //spawned where it died, right before the body disappears. The poof animation goes here
     public GameObject deathEffect;
     //the effect starts this long before the body vanishes, so the poof is already covering it when it goes
@@ -82,6 +84,14 @@ public class Fighter : MonoBehaviour
     [Header("Feedback")]
     //tint the sprite when hurt (red) or blocking (blue). Handy while the Hurt and Block art isn't drawn yet
     public bool tintFeedback = true;
+    //a small health bar floating over this fighter's head (the party's health is on the HUD panel instead)
+    public bool showFloatingBar = false;
+
+    [Header("Weapon art")]
+    //the weapon's own sprite, shown swinging during attacks (replaces the plain white slash)
+    public Sprite weaponSprite;
+    public WeaponStyle weaponStyle = WeaponStyle.Slash;
+    public float weaponScale = 1f;
     //the sprite's normal colour. Tint a copy of one character's art to tell teams apart while the real art is still being drawn
     public Color baseColor = Color.white;
 
@@ -177,6 +187,18 @@ public class Fighter : MonoBehaviour
     }
     private void OnDisable() { All.Remove(this); }
 
+    //recover health (up to the maximum) with a green number
+    public void Heal(int amount)
+    {
+        if (!IsAlive || amount <= 0)
+            return;
+        int gained = Mathf.Min(amount, maxHealth - Health);
+        if (gained <= 0)
+            return;
+        Health += gained;
+        CombatFeedback.Text(AboveHead(), "+" + gained, new Color(0.45f, 1f, 0.5f), 26);
+    }
+
     //where this fighter comes back after dying (area changes update it)
     public void SetRespawnPoint(Vector3 position) { startPosition = position; }
 
@@ -256,7 +278,10 @@ public class Fighter : MonoBehaviour
         if (!effectSpawned)
             SpawnDeathEffect();
         vanished = true;
-        gameObject.SetActive(false);
+        if (destroyOnVanish)
+            Destroy(gameObject);
+        else
+            gameObject.SetActive(false);
     }
 
     void UpdateFree()
@@ -277,7 +302,7 @@ public class Fighter : MonoBehaviour
             {
                 swingShown = true;
                 //no punch art yet: show the swing as a slash so you can see an attack happened
-                if (animator == null || !animator.Has(AnimState.Punch))
+                if (weaponSprite == null && (animator == null || !animator.Has(AnimState.Punch)))
                     CombatFeedback.Swing(HitboxCenter(attack), new Vector2(attack.reach, attack.height), Facing, attack.active + 0.06f);
             }
             DealHits(attack);
@@ -325,6 +350,8 @@ public class Fighter : MonoBehaviour
         Motor.SetSpeedScale(attack.moveSpeedScale);
         Motor.LockFacing(true);
         PlayOneShot(AnimState.Punch, attack.Total);
+        if (weaponSprite != null && weaponStyle != WeaponStyle.None)
+            WeaponSwing.Spawn(this, attack, weaponSprite, weaponStyle, weaponScale);
     }
 
     void EnterBlock()
@@ -368,6 +395,15 @@ public class Fighter : MonoBehaviour
     {
         Bounds body = Motor.Body.bounds;
         return new Vector2(body.center.x + Facing * (body.extents.x + attack.reach * 0.5f), body.center.y);
+    }
+
+    //a point above the head where it is DRAWN. The body is drawn smoothed between physics steps, so a marker that follows
+    //the physics position instead would jitter against the camera
+    public Vector2 DrawnAbove(float lift)
+    {
+        Bounds b = Motor.Body.bounds;
+        Vector2 drawnShift = (Vector2)transform.position - Motor.PhysicsPosition;
+        return new Vector2(b.center.x, b.max.y + lift) + drawnShift;
     }
 
     Vector2 AboveHead()

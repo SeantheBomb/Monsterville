@@ -104,7 +104,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10b61b0c93c0b2246b5ebdb44c29cbfe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimator
-  animations: {fileID: 11400000, guid: e71920e153307d5498717e867fa71286, type: 2}
+  animations: {fileID: 11400000, guid: cf3ac701f03a21946bd3c606d7f461aa, type: 2}
   artFacesRight: 1
   speed: 1
   playOnce: 0
@@ -221,7 +221,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4667cfcc39268a4caa2bce2cde7b965, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlatformerMotor
-  speed: 4.5
+  speed: 5.8
   jumpHeight: 1
   jumpClearance: 0.15
   timeToApex: 0.3
@@ -245,26 +245,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Fighter
   team: 0
   displayName: Pearl
-  maxHealth: 8
+  maxHealth: 6
   invulnerableAfterHit: 0.4
   respawnAfterDeath: -1
   attacks:
-  - name: Punch
-    startup: 0.12
-    active: 0.14
-    recovery: 0.25
+  - name: Spear Jab
+    startup: 0.08
+    active: 0.1
+    recovery: 0.15
     comboWindow: 0.25
     damage: 1
-    knockback: {x: 4.5, y: 3}
-    hitstun: 0.3
-    reach: 0.7
-    height: 1.4
+    knockback: {x: 3, y: 2}
+    hitstun: 0.25
+    reach: 1.1
+    height: 0.6
     moveSpeedScale: 0
   blockedDamageMultiplier: 0
   corpseTime: 1
   vanishAfterDeath: 0
+  destroyOnVanish: 1
   deathEffect: {fileID: 0}
+  effectLead: 0.1
   tintFeedback: 1
+  showFloatingBar: 0
+  weaponSprite: {fileID: 21300000, guid: 927ee4de47d06254591a16a3b92563da, type: 3}
+  weaponStyle: 2
+  weaponScale: 1.1
   baseColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &7680896742970969271
 MonoBehaviour:
@@ -278,9 +284,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46e756aba04c24644b1ee8396172d24e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GemBrain
+  role: 2
   leader: {fileID: 0}
-  followDistance: 2.5
-  sightRange: 14
-  blockChance: 0.8
-  retreatHealth: 0.35
+  sightRange: 16
+  preference: 1
+  approach: 2
+  leash: 14
+  claimPenalty: 12
+  blockChance: 0.5
+  retreatHealth: 0.45
+  kiteTime: 0.5
+  attackPause: 0.05
+  spacing: 2.2
+  idleOffset: -2.5
   thinkInterval: 0.12
