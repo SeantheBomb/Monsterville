@@ -43,9 +43,12 @@ public class CharacterAnimator : MonoBehaviour
         return animation != null && animation.IsValid;
     }
 
-    static bool Loops(AnimState animState)
+    //play every animation once and stop on the last frame (effects like the death poof)
+    public bool playOnce;
+
+    bool Loops(AnimState animState)
     {
-        return animState == AnimState.Idle || animState == AnimState.Run;
+        return !playOnce && (animState == AnimState.Idle || animState == AnimState.Run);
     }
 
     private void Awake()

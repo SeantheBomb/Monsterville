@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 3823834150446160633}
   - component: {fileID: 2096041853505342199}
   m_Layer: 0
-  m_Name: Gem B
+  m_Name: Garnet
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -136,6 +136,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Fighter
   team: 0
+  displayName: Garnet
   maxHealth: 8
   invulnerableAfterHit: 0.4
   respawnAfterDeath: -1
@@ -152,6 +153,9 @@ MonoBehaviour:
     height: 1.4
     moveSpeedScale: 0
   blockedDamageMultiplier: 0
+  corpseTime: 1
+  vanishAfterDeath: 0
+  deathEffect: {fileID: 0}
   tintFeedback: 1
   baseColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &2096041853505342199
@@ -279,3 +283,4 @@ MonoBehaviour:
   animations: {fileID: 11400000, guid: b96df2f288824dc4e8a6823190721545, type: 2}
   artFacesRight: 1
   speed: 1
+  playOnce: 0

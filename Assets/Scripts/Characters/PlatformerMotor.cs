@@ -221,7 +221,7 @@ public class PlatformerMotor : MonoBehaviour, IMotor
         for (int i = 0; i < count; i++)
         {
             Collider2D hit = groundHits[i];
-            if (hit.attachedRigidbody == rb)
+            if (hit.attachedRigidbody == rb || Physics2D.GetIgnoreCollision(col, hit))
                 continue;
             if (hit.bounds.max.y > b.min.y + 0.1f)
                 continue;

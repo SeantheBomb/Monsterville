@@ -143,10 +143,32 @@ public class CharacterAnimationsBaker : AssetPostprocessor
         EditorUtility.SetDirty(set);
         AssetDatabase.SaveAssets();
 
+        HookUpPoof(asepritePath, set);
+
         Debug.Log("[Characters] Baked " + assetPath + ": " + string.Join(", ", new[] {
             Describe("Idle", set.idle), Describe("Run", set.run), Describe("Jump", set.jump),
             Describe("Hurt", set.hurt), Describe("Punch", set.punch), Describe("Block", set.block) }));
         return set;
+    }
+
+    //Odette's death poof: a file called "Poof.aseprite" in the characters folder is picked up as the animation of the
+    //DeathPoof prefab (Assets/Prefabs/DeathPoof.prefab), which centipedes spawn when they vanish
+    static void HookUpPoof(string asepritePath, CharacterAnimations set)
+    {
+        if (!Path.GetFileNameWithoutExtension(asepritePath).Equals("poof", System.StringComparison.OrdinalIgnoreCase))
+            return;
+        const string prefabPath = "Assets/Prefabs/DeathPoof.prefab";
+        GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null ? PrefabUtility.LoadPrefabContents(prefabPath) : null;
+        if (root == null)
+            return;
+        CharacterAnimator animator = root.GetComponentInChildren<CharacterAnimator>();
+        if (animator != null)
+        {
+            animator.animations = set;
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            Debug.Log("[Characters] DeathPoof prefab now plays " + asepritePath);
+        }
+        PrefabUtility.UnloadPrefabContents(root);
     }
 
     static string Describe(string name, FrameAnimation animation)

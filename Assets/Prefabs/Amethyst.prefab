@@ -104,9 +104,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10b61b0c93c0b2246b5ebdb44c29cbfe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimator
-  animations: {fileID: 11400000, guid: e71920e153307d5498717e867fa71286, type: 2}
+  animations: {fileID: 11400000, guid: d6fb80c7e4062a342b6feb1044b96555, type: 2}
   artFacesRight: 1
   speed: 1
+  playOnce: 0
 --- !u!1 &7351735145604486693
 GameObject:
   m_ObjectHideFlags: 0
@@ -122,7 +123,7 @@ GameObject:
   - component: {fileID: 7437471957469823174}
   - component: {fileID: 7680896742970969271}
   m_Layer: 0
-  m_Name: Gem A
+  m_Name: Amethyst
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -205,8 +206,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.95}
-  m_Size: {x: 0.7, y: 1.9}
+  m_Offset: {x: 0, y: 0.475}
+  m_Size: {x: 0.5, y: 0.95}
   m_Direction: 0
 --- !u!114 &2970128643705422089
 MonoBehaviour:
@@ -220,7 +221,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4667cfcc39268a4caa2bce2cde7b965, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlatformerMotor
-  speed: 4.5
+  speed: 5
   jumpHeight: 1
   jumpClearance: 0.15
   timeToApex: 0.3
@@ -243,22 +244,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Fighter
   team: 0
+  displayName: Amethyst
   maxHealth: 8
   invulnerableAfterHit: 0.4
   respawnAfterDeath: -1
   attacks:
   - name: Punch
-    startup: 0.12
+    startup: 0.1
     active: 0.14
-    recovery: 0.25
+    recovery: 0.22
     comboWindow: 0.25
     damage: 1
     knockback: {x: 4.5, y: 3}
     hitstun: 0.3
-    reach: 0.7
-    height: 1.4
+    reach: 0.6
+    height: 0.8
     moveSpeedScale: 0
   blockedDamageMultiplier: 0
+  corpseTime: 1
+  vanishAfterDeath: 0
+  deathEffect: {fileID: 0}
   tintFeedback: 1
   baseColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &7680896742970969271

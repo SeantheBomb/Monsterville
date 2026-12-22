@@ -52,6 +52,8 @@ public class Fighter : MonoBehaviour
     public static readonly List<Fighter> All = new List<Fighter>();
 
     public Team team = Team.Gems;
+    //shown on the party panel
+    public string displayName = "";
 
     [Header("Health")]
     public int maxHealth = 5;
@@ -67,12 +69,23 @@ public class Fighter : MonoBehaviour
     //1 = full damage gets through, 0 = a block stops everything. Only blocks hits from the front
     [Range(0f, 1f)] public float blockedDamageMultiplier = 0f;
 
+    [Header("When it dies")]
+    //how long the body lies there before it vanishes (only if vanishAfterDeath)
+    public float corpseTime = 1f;
+    //true = the body disappears after corpseTime (centipedes). False = it stays down, or respawns if respawnAfterDeath is set
+    public bool vanishAfterDeath = false;
+    //spawned where it died, right before the body disappears. The poof animation goes here
+    public GameObject deathEffect;
+    //the effect starts this long before the body vanishes, so the poof is already covering it when it goes
+    public float effectLead = 0.1f;
+
     [Header("Feedback")]
     //tint the sprite when hurt (red) or blocking (blue). Handy while the Hurt and Block art isn't drawn yet
     public bool tintFeedback = true;
     //the sprite's normal colour. Tint a copy of one character's art to tell teams apart while the real art is still being drawn
     public Color baseColor = Color.white;
 
+    public string DisplayName => string.IsNullOrEmpty(displayName) ? name : displayName;
     public int Health { get; private set; }
     public FighterState State { get; private set; } = FighterState.Free;
     public bool IsAlive => State != FighterState.Dead;
@@ -104,8 +117,11 @@ public class Fighter : MonoBehaviour
     float stateLength;
     float lastAttackEnd = -10f;
     float invulnerableUntil;
+    bool vanished;
+    bool effectSpawned;
     Vector3 startPosition;
 
+    bool swingShown;
     readonly HashSet<Fighter> hitThisAttack = new HashSet<Fighter>();
     readonly Collider2D[] hitBuffer = new Collider2D[16];
 
@@ -140,14 +156,53 @@ public class Fighter : MonoBehaviour
         startPosition = transform.position;
     }
 
-    private void OnEnable() { All.Add(this); }
+    //friends walk straight through each other instead of getting blocked (and don't stand on each other's heads).
+    //Ignoring a pair of colliders sticks even when one of them is switched off for a while (area changes)
+    private void OnEnable()
+    {
+        All.Add(this);
+        if (Motor == null)
+            Motor = GetComponent<PlatformerMotor>();
+        Collider2D mine = Motor.Body != null ? Motor.Body : GetComponent<Collider2D>();
+        if (mine == null)
+            return;
+        foreach (Fighter other in All)
+        {
+            if (other == this || other.team != team || team == Team.Neutral)
+                continue;
+            Collider2D theirs = other.Motor != null && other.Motor.Body != null ? other.Motor.Body : other.GetComponent<Collider2D>();
+            if (theirs != null)
+                Physics2D.IgnoreCollision(mine, theirs, true);
+        }
+    }
     private void OnDisable() { All.Remove(this); }
 
     //where this fighter comes back after dying (area changes update it)
     public void SetRespawnPoint(Vector3 position) { startPosition = position; }
 
+    //switch collisions between this body and the others on or off. Friends always keep ignoring each other
+    void SetCollisionWithFighters(bool collide)
+    {
+        Collider2D mine = Motor.Body != null ? Motor.Body : GetComponent<Collider2D>();
+        if (mine == null)
+            return;
+        foreach (Fighter other in All)
+        {
+            if (other == this)
+                continue;
+            Collider2D theirs = other.Motor != null && other.Motor.Body != null ? other.Motor.Body : other.GetComponent<Collider2D>();
+            if (theirs == null)
+                continue;
+            bool friends = other.team == team && team != Team.Neutral;
+            Physics2D.IgnoreCollision(mine, theirs, !collide || friends);
+        }
+    }
+
     public void Revive()
     {
+        vanished = false;
+        effectSpawned = false;
+        SetCollisionWithFighters(true);
         Health = maxHealth;
         State = FighterState.Free;
         Motor.SetControlled(true);
@@ -171,13 +226,37 @@ public class Fighter : MonoBehaviour
                     EnterFree();
                 break;
             case FighterState.Dead:
-                if (respawnAfterDeath >= 0f && stateTime >= respawnAfterDeath)
+                if (vanishAfterDeath && !effectSpawned && stateTime >= corpseTime - effectLead)
+                    SpawnDeathEffect();
+                if (vanishAfterDeath && stateTime >= corpseTime)
+                    Vanish();
+                else if (!vanishAfterDeath && respawnAfterDeath >= 0f && stateTime >= respawnAfterDeath)
                     Revive();
                 break;
         }
 
         Motor.SetJumpHeld(jumpHeld);
         UpdateLook();
+    }
+
+    //the body is gone: poof where it lay, then switch it off
+    void SpawnDeathEffect()
+    {
+        effectSpawned = true;
+        //at the feet (the effect art sits on its bottom edge)
+        Vector3 feet = new Vector3(Position.x, Motor.Body.bounds.min.y, 0f);
+        if (deathEffect != null)
+            Instantiate(deathEffect, feet, Quaternion.identity);
+        else
+            CombatFeedback.Puff(Position);
+    }
+
+    void Vanish()
+    {
+        if (!effectSpawned)
+            SpawnDeathEffect();
+        vanished = true;
+        gameObject.SetActive(false);
     }
 
     void UpdateFree()
@@ -193,7 +272,16 @@ public class Fighter : MonoBehaviour
         Motor.Move(moveIntent);
 
         if (stateTime >= attack.startup && stateTime < attack.startup + attack.active)
+        {
+            if (!swingShown)
+            {
+                swingShown = true;
+                //no punch art yet: show the swing as a slash so you can see an attack happened
+                if (animator == null || !animator.Has(AnimState.Punch))
+                    CombatFeedback.Swing(HitboxCenter(attack), new Vector2(attack.reach, attack.height), Facing, attack.active + 0.06f);
+            }
             DealHits(attack);
+        }
 
         if (stateTime >= attack.Total)
         {
@@ -232,6 +320,7 @@ public class Fighter : MonoBehaviour
         stateTime = 0f;
         stateLength = attack.Total;
         attackQueued = false;
+        swingShown = false;
         hitThisAttack.Clear();
         Motor.SetSpeedScale(attack.moveSpeedScale);
         Motor.LockFacing(true);
@@ -260,8 +349,7 @@ public class Fighter : MonoBehaviour
     //hit everything in the box in front of us that we haven't hit yet and that isn't on our team
     void DealHits(AttackData attack)
     {
-        Bounds body = Motor.Body.bounds;
-        Vector2 center = new Vector2(body.center.x + Facing * (body.extents.x + attack.reach * 0.5f), body.center.y);
+        Vector2 center = HitboxCenter(attack);
         Vector2 size = new Vector2(attack.reach, attack.height);
 
         int count = Physics2D.OverlapBoxNonAlloc(center, size, 0f, hitBuffer);
@@ -273,6 +361,19 @@ public class Fighter : MonoBehaviour
             hitThisAttack.Add(target);
             target.TakeHit(this, attack);
         }
+    }
+
+    //the middle of the box in front of us that this attack hits
+    public Vector2 HitboxCenter(AttackData attack)
+    {
+        Bounds body = Motor.Body.bounds;
+        return new Vector2(body.center.x + Facing * (body.extents.x + attack.reach * 0.5f), body.center.y);
+    }
+
+    Vector2 AboveHead()
+    {
+        Bounds b = Motor.Body.bounds;
+        return new Vector2(b.center.x, b.max.y + 0.3f);
     }
 
     public bool IsEnemy(Fighter other)
@@ -293,18 +394,24 @@ public class Fighter : MonoBehaviour
 
         //blocking works on hits from the side we're facing
         bool fromFront = side == -Facing;
+        Vector2 impact = Vector2.Lerp(attacker.HitboxCenter(attack), Position, 0.5f);
         if (IsBlocking && fromFront)
         {
             int through = Mathf.RoundToInt(attack.damage * blockedDamageMultiplier);
             if (through <= 0)
+            {
+                CombatFeedback.Block(impact, AboveHead(), (int)side);
                 return;
+            }
             Health -= through;
+            CombatFeedback.Hit(impact, AboveHead(), through, (int)side, Health <= 0);
             if (Health <= 0)
                 Die(side, attack);
             return;
         }
 
         Health -= attack.damage;
+        CombatFeedback.Hit(impact, AboveHead(), attack.damage, (int)side, Health <= 0);
         Hurt?.Invoke(this);
         if (Health <= 0)
         {
@@ -332,6 +439,8 @@ public class Fighter : MonoBehaviour
         Motor.SetControlled(false);
         Motor.Knockback(new Vector2(attack.knockback.x * side, attack.knockback.y));
         PlayOneShot(AnimState.Hurt, 0f);
+        //a body doesn't block anyone: it passes through every fighter (ground still holds it up)
+        SetCollisionWithFighters(false);
         Died?.Invoke(this);
     }
 
@@ -357,7 +466,9 @@ public class Fighter : MonoBehaviour
         if (tintFeedback && view != null)
         {
             Color tint = baseColor;
-            if (State == FighterState.Hurt || State == FighterState.Dead)
+            if (State == FighterState.Dead && vanishAfterDeath && stateTime > corpseTime - 0.35f)
+                tint = new Color(baseColor.r, baseColor.g, baseColor.b, Mathf.PingPong(Time.time * 14f, 1f) > 0.5f ? 0.9f : 0.25f);
+            else if (State == FighterState.Hurt || State == FighterState.Dead)
                 tint = Color.Lerp(baseColor, new Color(1f, 0.3f, 0.3f), 0.6f);
             else if (State == FighterState.Block)
                 tint = Color.Lerp(baseColor, new Color(0.5f, 0.75f, 1f), 0.6f);

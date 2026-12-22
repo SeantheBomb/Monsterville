@@ -20,11 +20,19 @@ MonoBehaviour:
     - 0.5
     - 0.5
   run:
-    frames: []
-    durations: []
+    frames:
+    - {fileID: 4747694451793301483, guid: 749b4eeea593ba04b89a7c43f658603c, type: 3}
+    - {fileID: -7122820751992166621, guid: 749b4eeea593ba04b89a7c43f658603c, type: 3}
+    durations:
+    - 0.5
+    - 0.5
   jump:
-    frames: []
-    durations: []
+    frames:
+    - {fileID: -9024671891338378405, guid: 749b4eeea593ba04b89a7c43f658603c, type: 3}
+    - {fileID: -3093313078720645544, guid: 749b4eeea593ba04b89a7c43f658603c, type: 3}
+    durations:
+    - 0.5
+    - 0.5
   hurt:
     frames: []
     durations: []

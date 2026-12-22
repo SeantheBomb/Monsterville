@@ -1175,9 +1175,9 @@ Transform:
   m_GameObject: {fileID: 429749480}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2, z: 0}
-  m_LocalScale: {x: 40, y: 14, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalPosition: {x: 0, y: 3.17, z: 0}
+  m_LocalScale: {x: 0.8, y: 0.8, z: 0.8}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1661007473}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1230,8 +1230,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 0.22, g: 0.16, b: 0.32, a: 1}
+  m_Sprite: {fileID: -1571566032736510643, guid: 982d0cb473e693546900a403729c52b4, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -1788,7 +1788,7 @@ Transform:
   m_GameObject: {fileID: 802072226}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -2.1, z: 0}
+  m_LocalPosition: {x: -1.18, y: 3.77, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2498,7 +2498,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5751523679510727222, guid: 6d01f438155273149a0e3401c7c268b5, type: 3}
       propertyPath: m_Name
-      value: Gem B
+      value: Garnet
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2600,6 +2600,7 @@ MonoBehaviour:
   animations: {fileID: 11400000, guid: 387611755a3ea584ebe633299680901c, type: 2}
   artFacesRight: 1
   speed: 1
+  playOnce: 0
 --- !u!4 &1316828803 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3952784449344413459, guid: c12b6eb18f4b314429be110d43644b92, type: 3}
@@ -2806,7 +2807,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 0.5, g: 0.38, b: 0.52, a: 1}
+  m_Color: {r: 0.69411767, g: 0.6313726, b: 0.5921569, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -2934,6 +2935,7 @@ Transform:
   - {fileID: 383212379}
   - {fileID: 1475797352}
   - {fileID: 672007558}
+  - {fileID: 1794372332}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1697138215
@@ -2986,7 +2988,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7351735145604486693, guid: 15774ed6de0f3764e9bc8ad88c4a3fee, type: 3}
       propertyPath: m_Name
-      value: Gem A
+      value: Pearl
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3077,6 +3079,68 @@ Transform:
 Transform:
   m_CorrespondingSourceObject: {fileID: 7878350319992209165, guid: 749b4eeea593ba04b89a7c43f658603c, type: 3}
   m_PrefabInstance: {fileID: 1628679173}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1794372331
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1661007473}
+    m_Modifications:
+    - target: {fileID: 6746446990357393923, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6746446990357393923, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -3.33
+      objectReference: {fileID: 0}
+    - target: {fileID: 6746446990357393923, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6746446990357393923, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6746446990357393923, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6746446990357393923, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6746446990357393923, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6746446990357393923, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6746446990357393923, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6746446990357393923, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7351735145604486693, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+      propertyPath: m_Name
+      value: Amethyst
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+--- !u!4 &1794372332 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6746446990357393923, guid: 933e103f499a3ec4da6417a3ada08c50, type: 3}
+  m_PrefabInstance: {fileID: 1794372331}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1798600586
 PrefabInstance:
@@ -4202,6 +4266,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Training Dummy
       objectReference: {fileID: 0}
+    - target: {fileID: 3426310225545211162, guid: 8631ca139db2d154089c74f9656e4def, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6533924500451131426, guid: 8631ca139db2d154089c74f9656e4def, type: 3}
       propertyPath: m_LocalPosition.x
       value: -25.3
@@ -4367,9 +4435,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72c3ac2bcc8f08442ad2079d7076830d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerBrain
-  attackKey: 106
+  attackKey: 102
   attackKeyAlt: 122
-  blockKey: 107
+  blockKey: 113
   blockKeyAlt: 120
 --- !u!114 &7878350320046627723
 MonoBehaviour:
@@ -4384,6 +4452,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Fighter
   team: 0
+  displayName: Steven
   maxHealth: 5
   invulnerableAfterHit: 0.4
   respawnAfterDeath: 3
@@ -4400,6 +4469,9 @@ MonoBehaviour:
     height: 0.8
     moveSpeedScale: 0
   blockedDamageMultiplier: 0
+  corpseTime: 1
+  vanishAfterDeath: 0
+  deathEffect: {fileID: 0}
   tintFeedback: 1
   baseColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &7878350320046627724

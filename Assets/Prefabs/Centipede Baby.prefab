@@ -98,8 +98,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.3}
-  m_Size: {x: 0.4, y: 0.6}
+  m_Offset: {x: 0, y: 0.25}
+  m_Size: {x: 0.7, y: 0.5}
   m_Direction: 0
 --- !u!114 &1455731973648208232
 MonoBehaviour:
@@ -136,6 +136,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Fighter
   team: 1
+  displayName: Centipede
   maxHealth: 2
   invulnerableAfterHit: 0.4
   respawnAfterDeath: -1
@@ -152,8 +153,11 @@ MonoBehaviour:
     height: 0.5
     moveSpeedScale: 0
   blockedDamageMultiplier: 0
+  corpseTime: 1
+  vanishAfterDeath: 1
+  deathEffect: {fileID: 3092793783344448190, guid: 4d3b809a41f2104498907324ec60c13e, type: 3}
   tintFeedback: 1
-  baseColor: {r: 0.55, g: 1, b: 0.45, a: 1}
+  baseColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &6863237896006104478
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -161,7 +165,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3376699433364881295}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76c98f4854557624487928c9592da98b, type: 3}
   m_Name: 
@@ -197,8 +201,8 @@ Transform:
   m_GameObject: {fileID: 4036278288905911804}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.6, y: 0.6, z: 1}
+  m_LocalPosition: {x: 0, y: -0.175, z: 0}
+  m_LocalScale: {x: 0.8, y: 0.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 989602660637898565}
@@ -252,7 +256,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: a1d5fd83dd3da51439ebad527f1e557b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -260,7 +264,7 @@ SpriteRenderer:
   m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!114 &5778988464794741877
 MonoBehaviour:
@@ -274,6 +278,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10b61b0c93c0b2246b5ebdb44c29cbfe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimator
-  animations: {fileID: 11400000, guid: 387611755a3ea584ebe633299680901c, type: 2}
+  animations: {fileID: 11400000, guid: 7b2da70ce65bcb641bbaa1d9bec6e9fb, type: 2}
   artFacesRight: 1
   speed: 1
+  playOnce: 0
