@@ -81,8 +81,8 @@ public class AcidShot : MonoBehaviour
                 continue;
             }
 
-            //passes through triggers (gates) and one way platforms, splats on everything else solid
-            if (c.isTrigger || c.usedByEffector)
+            //passes through triggers (gates), splats on everything else solid, platforms included so they give cover
+            if (c.isTrigger)
                 continue;
             Splat();
             return;

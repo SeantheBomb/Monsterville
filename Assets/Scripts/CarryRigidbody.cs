@@ -25,6 +25,9 @@ public class CarryRigidbody : MonoBehaviour
     [SerializeField] float maxThrowRange = 7f;
     [SerializeField] float maxChargeTime = 2f;
     [SerializeField, Range(5f, 85f)] float throwAngle = 45f;
+    [Tooltip("W and S tilt the throw while carrying, between these")]
+    [SerializeField] float minAimAngle = 20f, maxAimAngle = 75f;
+    [SerializeField] float aimTurnSpeed = 70f;
 
     [Header("Aim line")]
     //the flight path and landing spot, shown while the throw is charging
@@ -132,6 +135,13 @@ public class CarryRigidbody : MonoBehaviour
             pressInput = false;
             releaseInput = false;
             return;
+        }
+
+        //W aims the throw higher, S lower, and it stays that way for the next throw
+        if (carry != null)
+        {
+            float tilt = (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f);
+            throwAngle = Mathf.Clamp(throwAngle + tilt * aimTurnSpeed * Time.deltaTime, minAimAngle, maxAimAngle);
         }
 
         if (Input.GetKeyDown(pickUp))

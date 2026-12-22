@@ -252,7 +252,7 @@ public class BossFight : MonoBehaviour
             if (carrier != null && !carrier.IsCarrying)
                 text = "Grab the freezer!";
             else if (carrier != null && Time.time - startTime < introTime + 25f)
-                text = "Dodge the acid and throw the freezer at her!";
+                text = "Dodge the acid! Hold E to throw the freezer at her (W / S aims)";
         }
         else if (boss.IsStunned)
             text = "Gems, attack!";

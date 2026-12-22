@@ -47,8 +47,8 @@ public class MamaCentipede : MonoBehaviour, IHittable
     //how far from the middle it swings to each side
     public float halfWidth = 13f;
     //height of the head above the floor, and how much it swoops up and down
-    public float cruiseHeight = 4.0f;
-    public float swoopHeight = 1.0f;
+    public float cruiseHeight = 3.3f;
+    public float swoopHeight = 1.5f;
     //how fast it goes around (radians per second of its patrol path)
     public float patrolSpeed = 0.55f;
     public float maxSpeed = 8.5f;
