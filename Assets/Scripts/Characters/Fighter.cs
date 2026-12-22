@@ -164,6 +164,10 @@ public class Fighter : MonoBehaviour
         Motor = GetComponent<PlatformerMotor>();
         animator = GetComponentInChildren<CharacterAnimator>();
         view = animator != null ? animator.GetComponent<SpriteRenderer>() : null;
+        //characters are always drawn in front of platforms, cover, scenery and the boss's body (the player in front of everyone),
+        //but behind the effects (acid 46+, hit sparks, weapon swings)
+        if (view != null)
+            view.sortingOrder = Mathf.Max(view.sortingOrder, GetComponent<PlayerBrain>() != null ? 44 : (team == Team.Gems ? 43 : 41));
         Health = maxHealth;
         startPosition = transform.position;
     }

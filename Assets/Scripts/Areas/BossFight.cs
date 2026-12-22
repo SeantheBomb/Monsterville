@@ -18,6 +18,8 @@ public class BossFight : MonoBehaviour
     public AcidBlocker[] covers;
     [Tooltip("Where the Gems start, one per Gem")]
     public Transform[] partySpawns;
+    [Tooltip("The camera never zooms out further than this, however far apart Steven and the boss get")]
+    public float maxCameraSize = 6.4f;
     public float cameraSize = 4.8f;
     public float introTime = 3.5f;
     public string bossName = "MAMA CENTIPEDE";
@@ -25,6 +27,9 @@ public class BossFight : MonoBehaviour
     public UnityEvent onVictory;
 
     readonly List<GemBrain> gems = new List<GemBrain>();
+    //true while a boss fight has the camera, so other camera helpers stand aside
+    public static bool Running { get; private set; }
+
     Camera cam;
     Transform camParent;
     Vector3 camLocalPosition;
@@ -53,6 +58,7 @@ public class BossFight : MonoBehaviour
         started = false;
         won = false;
         startTime = Time.time;
+        Running = true;
         cam = Camera.main;
         if (cam != null)
         {
@@ -72,6 +78,7 @@ public class BossFight : MonoBehaviour
 
     private void OnDisable()
     {
+        Running = false;
         if (cam != null)
         {
             cam.orthographicSize = oldCameraSize;
@@ -106,7 +113,10 @@ public class BossFight : MonoBehaviour
             f.transform.SetParent(area.transform, true);
             f.gameObject.SetActive(true);
             Vector3 spawn = partySpawns != null && partySpawns.Length > 0 ? partySpawns[Mathf.Min(i, partySpawns.Length - 1)].position : area.SpawnPosition;
-            if (!f.IsAlive)
+            GemPoof poof = f.GetComponent<GemPoof>();
+            if (poof != null)
+                poof.ReviveNow();
+            else if (!f.IsAlive)
                 f.Revive();
             f.Motor.Teleport(spawn);
             f.SetRespawnPoint(spawn);
@@ -142,12 +152,15 @@ public class BossFight : MonoBehaviour
         bool bossOut = boss != null && boss.InCombat;
         float other = bossOut ? boss.HeadPosition.x : player.Position.x;
         float apart = Mathf.Abs(other - player.Position.x);
-        float wanted = Mathf.Clamp((apart + 9f) * 0.5f / Mathf.Max(cam.aspect, 1f), cameraSize, 8.6f);
+        float wanted = Mathf.Clamp((apart + 9f) * 0.5f / Mathf.Max(cam.aspect, 1f), cameraSize, maxCameraSize);
         cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, wanted, ref sizeVelocity, 0.5f);
         float size = cam.orthographicSize;
         float halfWidth = size * cam.aspect;
         float arenaX = area.transform.position.x;
-        float x = Mathf.Clamp((player.Position.x + other) * 0.5f, arenaX - 17f + halfWidth, arenaX + 17f - halfWidth);
+        float x = (player.Position.x + other) * 0.5f;
+        //when they are too far apart to fit, Steven stays comfortably on screen and the boss is allowed to leave it
+        x = Mathf.Clamp(x, player.Position.x - halfWidth * 0.6f, player.Position.x + halfWidth * 0.6f);
+        x = Mathf.Clamp(x, arenaX - 17f + halfWidth, arenaX + 17f - halfWidth);
         if (halfWidth >= 17f) x = arenaX;
         Vector3 target = new Vector3(x, floorY + size - 1.3f, cam.transform.position.z);
         //the camera stays Steven's child but is placed by hand each frame, from its own remembered position
@@ -196,6 +209,23 @@ public class BossFight : MonoBehaviour
             if (f.team == Team.Gems && f.IsAlive)
                 f.Heal(f.maxHealth);
         onVictory?.Invoke();
+    }
+
+    //a bobbing star over the freezer when it is lying somewhere, so it is never lost
+    void PointAtFreezer()
+    {
+        if (cam == null)
+            return;
+        foreach (CarryRigidbodyPickup item in CarryRigidbodyPickup.All)
+        {
+            Vector3 screen = cam.WorldToScreenPoint(item.Center + Vector2.up * 1.1f);
+            if (screen.z < 0f)
+                continue;
+            float x = Mathf.Clamp(screen.x / SuStyle.Scale, 30f, SuStyle.W - 30f);
+            float y = Mathf.Clamp((Screen.height - screen.y) / SuStyle.Scale, 120f, SuStyle.H - 200f) + Mathf.Sin(Time.time * 6f) * 6f;
+            SuStyle.Star(new Rect(x - 20f, y - 20f, 40f, 40f), SuStyle.StarYellow, Time.time * 90f);
+            SuStyle.Shape(SuStyle.DiamondTexture, new Rect(x - 9f, y + 20f, 18f, 18f), SuStyle.StarYellow, 180f);
+        }
     }
 
     //----- what's on the screen -----
@@ -250,7 +280,10 @@ public class BossFight : MonoBehaviour
         if (boss.CurrentPhase == MamaCentipede.Phase.Active || boss.CurrentPhase == MamaCentipede.Phase.Recovering)
         {
             if (carrier != null && !carrier.IsCarrying)
-                text = "Grab the freezer!";
+            {
+                text = GamePad.Connected ? "Grab the freezer!  (Triangle)" : "Grab the freezer!  (E)";
+                PointAtFreezer();
+            }
             else if (carrier != null && Time.time - startTime < introTime + 25f)
                 text = GamePad.Connected ? "Dodge the acid! Hold Triangle to throw the freezer at her (stick up / down aims)" : "Dodge the acid! Hold E to throw the freezer at her (W / S aims)";
         }

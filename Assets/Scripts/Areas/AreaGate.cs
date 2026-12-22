@@ -80,7 +80,7 @@ public class AreaGate : MonoBehaviour
             return;
         SuStyle.Begin();
         bool can = CanEnter();
-        string text = can ? enterPrompt : (mustFinish != null && !mustFinish.IsFinished ? notFinishedPrompt : lockedPrompt);
+        string text = GamePad.Adapt(can ? enterPrompt : (mustFinish != null && !mustFinish.IsFinished ? notFinishedPrompt : lockedPrompt));
         //a rounded card sized to its words, pink when the way is open and grey while it's locked
         float width = Mathf.Min(SuStyle.W - 40f, Mathf.Max(220f, SuStyle.TextWidth(text, 24) + 56f));
         Rect card = new Rect((SuStyle.W - width) * 0.5f, SuStyle.H - 96f, width, 46f);

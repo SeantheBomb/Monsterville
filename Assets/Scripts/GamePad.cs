@@ -32,6 +32,14 @@ public static class GamePad
         }
     }
 
+    //prompts are written for the keyboard ("Press S to go outside"); with a controller they name its buttons instead
+    public static string Adapt(string text)
+    {
+        if (!Connected || string.IsNullOrEmpty(text))
+            return text;
+        return text.Replace("Press S ", "Press Down ").Replace("Press E ", "Press Triangle ");
+    }
+
     static float Axis(string name)
     {
         try { return Input.GetAxisRaw(name); }

@@ -14,6 +14,7 @@ public class GameLifecycle : MonoBehaviour
     static string checkpointArea;
     static bool checkpointCarrying;
     static bool wavesCleared;
+    static readonly System.Collections.Generic.HashSet<string> tipsShown = new System.Collections.Generic.HashSet<string>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ForgetEverything()
@@ -21,6 +22,20 @@ public class GameLifecycle : MonoBehaviour
         checkpointArea = null;
         checkpointCarrying = false;
         wavesCleared = false;
+        tipsShown.Clear();
+    }
+
+    string tip;
+    float tipFrom, tipUntil;
+
+    //a short hint at the bottom of the screen, once per play session
+    public void Tip(string id, string keyboard, string pad, float seconds = 7f)
+    {
+        if (!tipsShown.Add(id))
+            return;
+        tip = GamePad.Connected ? pad : keyboard;
+        tipFrom = Time.unscaledTime;
+        tipUntil = Time.unscaledTime + seconds;
     }
 
     public Fighter player;
@@ -28,10 +43,21 @@ public class GameLifecycle : MonoBehaviour
     public WaveEncounter waves;
     public CarryRigidbodyPickup freezer;
 
+    [System.Serializable]
+    public class GemArt
+    {
+        public string gemName;
+        public Sprite sprite;
+    }
+
+    [Header("Poofing")]
+    public GemArt[] gemArt;
+    public GameObject poofPrefab;
+
     [Tooltip("Seconds the fall plays out before the screen comes up")]
     public float deathDelay = 1.3f;
-    [Tooltip("Gems who get knocked out stand back up after this long, so the fight can't be lost by them all falling")]
-    public float gemGetUpTime = 8f;
+    [Tooltip("A knocked out Gem sits as their gem this long, then re-forms. They always come back, so a fight can't be lost by them all falling")]
+    public float gemGetUpTime = 12f;
 
     enum State { Playing, Dying, GameOver, Restarting }
     State state = State.Playing;
@@ -67,11 +93,21 @@ public class GameLifecycle : MonoBehaviour
             waves.onCompleted.AddListener(() => wavesCleared = true);
 
         foreach (Fighter f in FindObjectsByType<Fighter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (f != player && f.team == Team.Gems && f.respawnAfterDeath < 0f)
-                f.respawnAfterDeath = gemGetUpTime;
+            if (f != player && f.team == Team.Gems && f.GetComponent<GemPoof>() == null)
+            {
+                GemPoof poof = f.gameObject.AddComponent<GemPoof>();
+                poof.sitTime = gemGetUpTime;
+                poof.poofPrefab = poofPrefab;
+                if (gemArt != null)
+                    foreach (GemArt art in gemArt)
+                    if (art.gemName == f.DisplayName)
+                        poof.gemSprite = art.sprite;
+            }
 
         if (checkpointArea != null)
             StartCoroutine(Restore());
+        else
+            Tip("move", "Move with A / D or the arrow keys  -  jump with Space", "Move with the left stick  -  jump with X");
     }
 
     private void OnDestroy()
@@ -85,6 +121,8 @@ public class GameLifecycle : MonoBehaviour
     void OnArrived(Area area)
     {
         checkpointArea = area.name;
+        if (area.name == "Area_TempleInside")
+            Tip("fight", "Attack with J  -  block with K  -  hold both to stay safe!", "Attack with Square  -  block with Circle");
         CarryRigidbody carrier = player.GetComponent<CarryRigidbody>();
         checkpointCarrying = carrier != null && carrier.IsCarrying;
     }
@@ -146,6 +184,20 @@ public class GameLifecycle : MonoBehaviour
 
     private void OnGUI()
     {
+        if (Event.current.type == EventType.Repaint && tip != null && Time.unscaledTime < tipUntil && state == State.Playing)
+        {
+            float age = Time.unscaledTime - tipFrom, left = tipUntil - Time.unscaledTime;
+            float a = Mathf.Clamp01(Mathf.Min(age * 3f, left * 2f));
+            SuStyle.Begin();
+            float width = Mathf.Min(SuStyle.W - 40f, Mathf.Max(260f, SuStyle.TextWidth(tip, 26) + 64f));
+            Rect card = new Rect((SuStyle.W - width) * 0.5f, SuStyle.H - 210f, width, 52f);
+            Color edge = SuStyle.Rose; edge.a = a;
+            Color tipFill = SuStyle.PlumSoft; tipFill.a *= a;
+            SuStyle.OutlinedPill(card, tipFill, edge, 3f, 22f);
+            Color text = SuStyle.Cream; text.a = a;
+            SuStyle.FitText(card, tip, 26, 14, text, TextAnchor.MiddleCenter, 2f, 28f);
+            SuStyle.End();
+        }
         if (state != State.GameOver && state != State.Restarting)
             return;
         float t = Time.unscaledTime - stateStart;

@@ -11,6 +11,9 @@ public class Area : MonoBehaviour
     [Tooltip("Where the player appears when entering without a more specific spawn point")]
     public Transform spawnPoint;
 
+    [Tooltip("Keep the camera inside this area's Backdrop so it never shows the empty space past its edges")]
+    public bool clampCameraToBackdrop;
+
     public Vector3 SpawnPosition => spawnPoint != null ? spawnPoint.position : transform.position;
 
 }

@@ -33,6 +33,14 @@ public class CarryRigidbodyPickup : MonoBehaviour
 
     //true from the moment it is thrown until it first touches something
     public bool InFlight => thrown && body != null && body.simulated;
+
+    //still a weapon: in flight, or just after bumping into scenery (a clipped platform edge shouldn't waste a good throw)
+    float armedUntil;
+    public bool Dangerous => body != null && body.simulated && (thrown || Time.time < armedUntil) && body.linearVelocity.magnitude > 1.5f;
+
+    //babies it has already smashed on this throw
+    readonly HashSet<Fighter> smashed = new HashSet<Fighter>();
+    readonly Collider2D[] overlapBuffer = new Collider2D[16];
     public Vector2 Velocity => body.linearVelocity;
     public Vector2 Center => (Vector2)transform.position + CenterOffset;
 
@@ -40,6 +48,8 @@ public class CarryRigidbodyPickup : MonoBehaviour
     public void Bounce(Vector2 velocity)
     {
         thrown = false;
+        armedUntil = 0f;
+        IgnoreFighters(false);
         body.angularVelocity = 0f;
         body.linearVelocity = velocity;
     }
@@ -96,6 +106,9 @@ public class CarryRigidbodyPickup : MonoBehaviour
     {
         Drop();
         thrown = true;
+        smashed.Clear();
+        //it flies straight through every fighter: allies never block a throw, and the centipedes get smashed instead
+        IgnoreFighters(true);
         body.angularVelocity = 0f;
         body.linearVelocity = throwVelocity;
     }
@@ -114,9 +127,50 @@ public class CarryRigidbodyPickup : MonoBehaviour
         if (!thrown)
             return;
 
+        //a fighter that walked into the flight path after the throw: pass through it too
+        if (collision.collider.GetComponentInParent<Fighter>() != null)
+        {
+            IgnoreWith(collision.collider, true);
+            return;
+        }
+
         thrown = false;
+        armedUntil = Time.time + 0.4f;
+        IgnoreFighters(false);
         body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
         body.angularVelocity = 0f;
+    }
+
+    private void FixedUpdate()
+    {
+        if (!Dangerous || body.linearVelocity.magnitude < 3f)
+            return;
+        //anything small enough to be a centipede baby dies when it is hit
+        Vector2 size = HalfSize * 2.2f;
+        int count = Physics2D.OverlapBoxNonAlloc(Center, size, 0f, overlapBuffer);
+        for (int i = 0; i < count; i++)
+        {
+            Fighter f = overlapBuffer[i] != null ? overlapBuffer[i].GetComponentInParent<Fighter>() : null;
+            if (f == null || f.team != Team.Centipedes || !f.IsAlive || !smashed.Add(f))
+                continue;
+            int side = f.Position.x >= Center.x ? 1 : -1;
+            f.TakeEnvironmentalHit(999, Center, 0.4f, new Vector2(4f * side, 5f));
+            CombatFeedback.Text(f.Position + Vector2.up * 1.2f, "SMASH!", SuStyle.Sky, 30);
+        }
+    }
+
+    void IgnoreFighters(bool ignore)
+    {
+        foreach (Fighter f in Fighter.All)
+            foreach (Collider2D c in f.GetComponentsInChildren<Collider2D>())
+                IgnoreWith(c, ignore);
+    }
+
+    void IgnoreWith(Collider2D other, bool ignore)
+    {
+        foreach (Collider2D mine in colliders)
+            if (mine != null && other != null)
+                Physics2D.IgnoreCollision(mine, other, ignore);
     }
 
     //launch velocity that lands the object 'range' units away (at the same height it left from)

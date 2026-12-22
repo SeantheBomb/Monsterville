@@ -16,6 +16,9 @@ using UnityEngine.Events;
 public class MamaCentipede : MonoBehaviour, IHittable
 {
 
+    [Tooltip("Her gem, left behind when she is defeated")]
+    public Sprite gemSprite;
+
     public enum Phase { Waiting, Active, Stunned, Recovering, Defeated }
 
     [Header("Art (32x32 sprites facing left)")]
@@ -252,6 +255,9 @@ public class MamaCentipede : MonoBehaviour, IHittable
 
     void PlaceEverything(float dt)
     {
+        //nothing to place before the fight has begun
+        if (trail.Count < 2 || pieces.Count == 0)
+            return;
         //remember where the head has been
         trail[0] = headPosition;
         if (Vector2.Distance(trail[0], trail[1]) > 0.12f)
@@ -404,11 +410,11 @@ public class MamaCentipede : MonoBehaviour, IHittable
             return;
         foreach (CarryRigidbodyPickup item in CarryRigidbodyPickup.All)
         {
-            if (!item.InFlight || item.Velocity.magnitude < 1.5f)
+            if (!item.Dangerous)
                 continue;
             foreach (Piece p in targets)
             {
-                if (Vector2.Distance(item.Center, p.position) < p.radius + item.HalfSize.magnitude * 0.8f)
+                if (Vector2.Distance(item.Center, p.position) < p.radius * 1.2f + item.HalfSize.magnitude * 0.8f)
                 {
                     float side = Mathf.Sign(item.Center.x - p.position.x);
                     item.Bounce(new Vector2(2.5f * (side == 0 ? 1 : side), 2.5f));
@@ -507,6 +513,9 @@ public class MamaCentipede : MonoBehaviour, IHittable
                 p.body.simulated = false;
             yield return new WaitForSeconds(0.18f);
         }
+        //she is poofed: her gem is left on the floor, then bubbled
+        if (gemSprite != null)
+            BubbledGem.Create(gemSprite, new Vector2(headPosition.x, floorY), transform.parent);
         Defeated?.Invoke();
         onDefeated?.Invoke();
         gameObject.SetActive(false);

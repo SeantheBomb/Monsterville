@@ -70,3 +70,6 @@ The boss is built from your four sprites (head, mane, body segment, tail) and cu
 - **Frozen freezer**: the freezer hitting the boss, a quick cold flash, 48x48, 4 frames.
 - **Victory pose** for the three Gems (listed in section 8), because this is where it plays.
 - **Game over screen** ("You died" + Replay), optional: a sad Steven portrait, 96x96, 2 frames, to sit above the words. Currently it is a plum screen with a pink star.
+- **Poof and gem art** (the four gem sprites are in and used). Still wanted: a **bubble** for the end of the boss fight, 64x64, 4-frame wobble loop plus a 3-frame "pop in" (it is a plain pink circle now), and a small **sparkle** that rises off a poofed gem, 8x8, 4 frames. The Gems' own poof reuses the DeathPoof effect.
+- **Smash effect** for the freezer hitting a centipede baby, 32x32, 4 frames (it shows "SMASH!" text for now).
+- **Freezer marker**, a bobbing arrow, 16x24, 2 frames, for when the freezer has been dropped during the boss fight (a yellow star for now).

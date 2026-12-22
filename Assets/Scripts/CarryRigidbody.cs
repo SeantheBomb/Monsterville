@@ -42,6 +42,22 @@ public class CarryRigidbody : MonoBehaviour
     Rigidbody2D myBody;
 
     LineRenderer aimLine, landingBox;
+    int aimCount;
+    bool nearPickup;
+    static bool taughtThrow;
+
+    //the box around the flight path while it is showing, so the camera can keep the whole arc in view
+    public bool TryGetAimBounds(out Bounds bounds)
+    {
+        bounds = new Bounds();
+        if (aimLine == null || !aimLine.enabled || aimCount < 2)
+            return false;
+        bounds = new Bounds(aimBuffer[0], Vector3.zero);
+        for (int i = 1; i < aimCount; i++)
+            bounds.Encapsulate(aimBuffer[i]);
+        bounds.Encapsulate(carry != null ? carry.transform.position : transform.position);
+        return true;
+    }
     readonly Vector3[] aimBuffer = new Vector3[202];
 
     bool pressInput = false;
@@ -99,6 +115,8 @@ public class CarryRigidbody : MonoBehaviour
         myCollider = GetComponent<Collider2D>();
         myBody = GetComponent<Rigidbody2D>();
 
+        if (prompt != null)
+            prompt.SetActive(false);
         aimLine = MakeLine("Aim Line", aimColor, false);
         landingBox = MakeLine("Landing Box", landingColor, true);
     }
@@ -182,6 +200,7 @@ public class CarryRigidbody : MonoBehaviour
             return;
 
         int count = Trace(out Vector2 landing);
+        aimCount = count;
         aimLine.positionCount = count;
         aimLine.SetPositions(aimBuffer);
 
@@ -230,7 +249,7 @@ public class CarryRigidbody : MonoBehaviour
         if (carry != null)
         {
             inTrigger = null;
-            prompt.SetActive(false);
+            nearPickup = false;
 
             //the release that belongs to the pickup press doesn't count, only a charged one
             if (releaseInput && charging)
@@ -241,6 +260,7 @@ public class CarryRigidbody : MonoBehaviour
                 {
                     carry.transform.position = HoldPosition;
                     carry.Throw(carry.GetThrowVelocity(ThrowRange, throwAngle, facing));
+                    taughtThrow = true;
                 }
                 carry = null;
                 charging = false;
@@ -252,7 +272,7 @@ public class CarryRigidbody : MonoBehaviour
             CarryRigidbodyPickup carryInRange = inTrigger != null ? inTrigger.GetComponentInParent<CarryRigidbodyPickup>() : null;
             if (carryInRange != null)
             {
-                prompt.SetActive(true);
+                nearPickup = true;
                 if (pressInput)
                 {
                     carryInRange.Pickup(this);
@@ -263,11 +283,32 @@ public class CarryRigidbody : MonoBehaviour
             }
             else
             {
-                prompt.SetActive(false);
+                nearPickup = false;
             }
         }
         pressInput = false;
         releaseInput = false;
+    }
+
+    //the prompts at the bottom of the screen: how to pick it up, and how to throw it the first time
+    private void OnGUI()
+    {
+        if (Event.current.type != EventType.Repaint || fighter == null || !fighter.IsAlive || AreaManager.Busy || BossFight.Running)
+            return;
+        string text = null;
+        bool pad = GamePad.Connected;
+        if (carry != null && !taughtThrow)
+            text = pad ? "Hold Triangle, then let go to throw  -  stick up / down aims" : "Hold " + pickUp + ", then let go to throw  -  W / S aims";
+        else if (carry == null && nearPickup)
+            text = pad ? "Press Triangle to pick it up" : "Press " + pickUp + " to pick it up";
+        if (text == null)
+            return;
+        SuStyle.Begin();
+        float width = Mathf.Min(SuStyle.W - 40f, Mathf.Max(220f, SuStyle.TextWidth(text, 24) + 56f));
+        Rect card = new Rect((SuStyle.W - width) * 0.5f, SuStyle.H - 156f, width, 46f);
+        SuStyle.OutlinedPill(card, SuStyle.PlumSoft, SuStyle.StarYellow, 3f, 20f);
+        SuStyle.FitText(card, text, 24, 14, SuStyle.Cream, TextAnchor.MiddleCenter, 2f, 24f);
+        SuStyle.End();
     }
 
     private void OnDrawGizmos()
@@ -305,6 +346,9 @@ public class CarryRigidbody : MonoBehaviour
         foreach (RaycastHit2D hit in hits)
         {
             if (hit.collider.isTrigger || hit.rigidbody == myBody)
+                continue;
+            //the freezer flies through every fighter, so the aim line does too
+            if (hit.collider.GetComponentInParent<Fighter>() != null)
                 continue;
             if (rising && hit.collider.usedByEffector)
                 continue;
