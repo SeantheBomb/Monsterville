@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: 01 Big Donut
   m_EditorClassIdentifier: Assembly-CSharp::CutsceneAsset
   title: The Big Donut
-  background: {fileID: 0}
-  backgroundOffset: {x: 0, y: 0}
-  backgroundScale: 1
+  background: {fileID: 2981325370899474271, guid: 248bf73ad5c3b5948a1ef84ff9feaa94, type: 3}
+  backgroundOffset: {x: 0, y: 3.2}
+  backgroundScale: 1.15
   cameraSize: 3
   cameraStart: {x: 0, y: 3.2}
   backgroundColor: {r: 1, g: 0.86, b: 0.72, a: 1}
-  floorColor: {r: 0.82, g: 0.55, b: 0.5, a: 1}
+  floorColor: {r: 0, g: 0, b: 0, a: 0}
   floorHeight: 0.8
   skippable: 1
   pausePlayer: 0
@@ -39,7 +39,7 @@ MonoBehaviour:
     displayName: Lars
     nameColor: {r: 0.98, g: 0.7, b: 0.55, a: 1}
     animations: {fileID: 0}
-    sprite: {fileID: 0}
+    sprite: {fileID: -2616313297639695150, guid: eb5d1aa9f20c2ea44a190d66b7776e21, type: 3}
     start: {x: 3.8, y: 0.8}
     facing: -1
     scale: 1
@@ -110,7 +110,7 @@ MonoBehaviour:
     actor: Steven
     text: 
     seconds: 0
-    position: {x: -2.2, y: 0.8}
+    position: {x: -2.4, y: 0.8}
     atPosition: 0
     size: 0
     condition: 
@@ -124,7 +124,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Steven
-    text: Hi, Lars! Anything good in the back today?
+    text: Lars! Lars! Please tell me the cookie cats are still in the freezer!
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -140,8 +140,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Lars
-    text: Not unless you like dust. I'm cleaning out the storeroom, and this thing
-      is in the way.
+    text: Sorry, kid. They stopped making them. I'm just restocking over here.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -171,9 +170,26 @@ MonoBehaviour:
     flagValue: 1
     choices: []
     note: 
+  - kind: 2
+    actor: Steven
+    text: 
+    seconds: 0.8
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Hurt
+    facing: 1
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
   - kind: 0
-    actor: Lars
-    text: An ancient cookie cat freezer. It hasn't kept anything cold in years.
+    actor: Steven
+    text: Stopped making them?! They're the most delicious ice cream sandwich ever
+      invented!
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -188,8 +204,8 @@ MonoBehaviour:
     choices: []
     note: 
   - kind: 0
-    actor: Steven
-    text: Whoa! A real cookie cat freezer?
+    actor: Lars
+    text: Nobody was buying them. Tough luck.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -218,11 +234,11 @@ MonoBehaviour:
     flag: 
     flagValue: 1
     choices:
-    - text: Can I have it?
-      gotoLabel: ask
+    - text: This can't be real. It has to be a dream.
+      gotoLabel: dream
       setFlag: 
-    - text: Is it totally broken?
-      gotoLabel: broken
+    - text: Who would stop making cookie cats?!
+      gotoLabel: who
       setFlag: 
     note: 
   - kind: 12
@@ -236,14 +252,14 @@ MonoBehaviour:
     animation: 
     facing: 0
     wait: 1
-    label: ask
+    label: dream
     flag: 
     flagValue: 1
     choices: []
     note: 
   - kind: 0
     actor: Steven
-    text: Can I have it? Please? I'll carry it out myself!
+    text: This has to be a dream. Somebody tell me I'm dreaming.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -259,7 +275,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Lars
-    text: Honestly, you'd be doing me a favour.
+    text: You're not dreaming. Now let go of my apron.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -300,14 +316,14 @@ MonoBehaviour:
     animation: 
     facing: 0
     wait: 1
-    label: broken
+    label: who
     flag: 
     flagValue: 1
     choices: []
     note: 
   - kind: 0
     actor: Steven
-    text: Is it totally broken?
+    text: Who would stop making cookie cats?! Aren't there rules about that?
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -323,39 +339,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Lars
-    text: Dead as a doorknob. But it's built like a tank.
-    seconds: 0
-    position: {x: 0, y: 0}
-    atPosition: 0
-    size: 0
-    condition: 
-    animation: 
-    facing: 0
-    wait: 1
-    label: 
-    flag: 
-    flagValue: 1
-    choices: []
-    note: 
-  - kind: 0
-    actor: Steven
-    text: Then it's perfect! Can I take it?
-    seconds: 0
-    position: {x: 0, y: 0}
-    atPosition: 0
-    size: 0
-    condition: 
-    animation: 
-    facing: 0
-    wait: 1
-    label: 
-    flag: 
-    flagValue: 1
-    choices: []
-    note: 
-  - kind: 0
-    actor: Lars
-    text: Take it. Please.
+    text: Nope. Kids stopped asking for them. That's how it works.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -387,8 +371,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Lars
-    text: 'Fair warning: it''s heavy. Pick it up, carry it, and if you''re really
-      desperate, you can throw it.'
+    text: If you miss them so much, why don't you make some yourself with your gem?
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -404,7 +387,23 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Steven
-    text: Got it! Thanks, Lars, you're the best!
+    text: That's not how it works, Lars.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Oh, cookie cats... you were too good for this world.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -420,7 +419,23 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Lars
-    text: Yeah, yeah. And don't come back asking for it, okay?
+    text: Uh... do you want the empty freezer? It's just taking up space back here.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Can I? Thanks, Lars!
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -487,6 +502,23 @@ MonoBehaviour:
     text: 
     seconds: 0.6
     position: {x: 0, y: 3.2}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Lars
+    text: Lift it with E, carry it, and throw it if you have to. Just get it out
+      of my shop.
+    seconds: 0
+    position: {x: 0, y: 0}
     atPosition: 0
     size: 0
     condition: 

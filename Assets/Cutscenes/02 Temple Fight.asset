@@ -199,22 +199,6 @@ MonoBehaviour:
     choices: []
     note: 
   - kind: 2
-    actor: Pearl
-    text: 
-    seconds: 0.1
-    position: {x: 0, y: 0}
-    atPosition: 0
-    size: 0
-    condition: 
-    animation: Idle
-    facing: 0
-    wait: 1
-    label: 
-    flag: 
-    flagValue: 1
-    choices: []
-    note: 
-  - kind: 2
     actor: Amethyst
     text: 
     seconds: 0.5
@@ -296,7 +280,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Steven
-    text: Guys?! What's going on in here?!
+    text: Hey, guys! You won't believe the thing I... whoa! What are those?
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -328,7 +312,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Pearl
-    text: Steven! Stay back, it isn't safe!
+    text: Steven, stay back! We'll have these pests out of your room in a moment.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -344,23 +328,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Amethyst
-    text: Little centipede things, dude! They won't stop coming!
-    seconds: 0
-    position: {x: 0, y: 0}
-    atPosition: 0
-    size: 0
-    condition: 
-    animation: 
-    facing: 0
-    wait: 1
-    label: 
-    flag: 
-    flagValue: 1
-    choices: []
-    note: 
-  - kind: 0
-    actor: Steven
-    text: Where are they all coming from?
+    text: They keep coming out of the walls, dude!
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -376,24 +344,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Garnet
-    text: There's a giant mother centipede near the temple. Her babies keep slipping
-      inside.
-    seconds: 0
-    position: {x: 0, y: 0}
-    atPosition: 0
-    size: 0
-    condition: 
-    animation: 
-    facing: 0
-    wait: 1
-    label: 
-    flag: 
-    flagValue: 1
-    choices: []
-    note: 
-  - kind: 0
-    actor: Pearl
-    text: We clear them out, and a minute later there are more.
+    text: We think they're trying to reach the temple.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -422,11 +373,11 @@ MonoBehaviour:
     flag: 
     flagValue: 1
     choices:
-    - text: I want to help!
-      gotoLabel: help
+    - text: They're kind of cool!
+      gotoLabel: cool
       setFlag: 
-    - text: What can I do?
-      gotoLabel: what
+    - text: Where do they come from?
+      gotoLabel: where
       setFlag: 
     note: 
   - kind: 12
@@ -440,14 +391,14 @@ MonoBehaviour:
     animation: 
     facing: 0
     wait: 1
-    label: help
+    label: cool
     flag: 
     flagValue: 1
     choices: []
     note: 
   - kind: 0
     actor: Steven
-    text: I want to help! I'm not going to just stand here!
+    text: You don't have to get rid of them. They're kind of cool!
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -463,7 +414,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Pearl
-    text: Steven, it's dangerous. You could get hurt!
+    text: Cool? Steven, look closely. None of them has a gem.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -504,14 +455,14 @@ MonoBehaviour:
     animation: 
     facing: 0
     wait: 1
-    label: what
+    label: where
     flag: 
     flagValue: 1
     choices: []
     note: 
   - kind: 0
     actor: Steven
-    text: What can I do?
+    text: Where are they all coming from?
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -527,7 +478,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Pearl
-    text: Honestly? Not much. It's too dangerous.
+    text: Look closely. None of them has a gem.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -559,8 +510,57 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Garnet
-    text: Stay behind us. If one gets close, take a swing. The freezer's heavy enough
-      to stun one.
+    text: That means there is a mother somewhere nearby. We should find her before
+      someone gets hurt.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Ooh! Can I come? Can I? Can I?
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Garnet
+    text: Until you learn to use the power in your gem, protecting people is our
+      job.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Aw, man.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -656,7 +656,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Garnet
-    text: Here we go.
+    text: Steven. Stay near the freezer and keep out of our way.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0

@@ -308,7 +308,11 @@ public class CutscenePlayer : MonoBehaviour
         if (p.body == null)
             return;
         p.body.gameObject.SetActive(p.visible);
-        p.body.localPosition = new Vector3(p.pos.x, p.pos.y + (p.animator == null && p.def.sprite == null ? 0.95f * p.def.scale : 0f), 0f);
+        //still pictures stand on the floor whatever their pivot is; the plain stand-in is lifted by half its height
+        float lift = 0f;
+        if (p.animator == null)
+            lift = p.def.sprite != null ? -p.def.sprite.bounds.min.y * p.def.scale : 0.95f * p.def.scale;
+        p.body.localPosition = new Vector3(p.pos.x, p.pos.y + lift, 0f);
         if (p.animator != null)
             p.animator.SetFacing(p.facing);
         else if (p.view != null)

@@ -37,8 +37,12 @@ MonoBehaviour:
     frames: []
     durations: []
   punch:
-    frames: []
-    durations: []
+    frames:
+    - {fileID: -2658885788784261490, guid: 7847d7250d5a69a4f9fc1d3bf687eafe, type: 3}
+    - {fileID: -7398769826843965582, guid: 7847d7250d5a69a4f9fc1d3bf687eafe, type: 3}
+    durations:
+    - 0.33299994
+    - 0.334
   block:
     frames: []
     durations: []

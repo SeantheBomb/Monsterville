@@ -135,7 +135,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Steven
-    text: But... I didn't use any powers. I thought the cookie cat would do something.
+    text: But I didn't use any powers. I thought the cookie cats would do something.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -164,8 +164,8 @@ MonoBehaviour:
     flag: 
     flagValue: 1
     choices:
-    - text: When will I get my powers?
-      gotoLabel: when
+    - text: So where do my powers come from?
+      gotoLabel: where
       setFlag: 
     - text: Can we do that again?
       gotoLabel: again
@@ -182,14 +182,30 @@ MonoBehaviour:
     animation: 
     facing: 0
     wait: 1
-    label: when
+    label: where
     flag: 
     flagValue: 1
     choices: []
     note: 
   - kind: 0
     actor: Steven
-    text: When will I get my powers?
+    text: So where do my powers come from, if it isn't ice cream?
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Pearl
+    text: Not from ice cream, I'm afraid.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -285,7 +301,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Garnet
-    text: You'll learn. Soon. Powers take time, and you have plenty of it.
+    text: Don't worry. Someday you'll figure out how to use your gem.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -301,7 +317,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Pearl
-    text: And we'll be right beside you for all of it.
+    text: In your own Steveny way.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -317,7 +333,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Steven
-    text: I can't wait!
+    text: I'm okay, guys. I just... I think I ate too many cookie cats.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0

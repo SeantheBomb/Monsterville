@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e8de408facbd3a4592d19b751628e06, type: 3}
   m_Name: 03 Cookie Cat
   m_EditorClassIdentifier: Assembly-CSharp::CutsceneAsset
-  title: A cookie cat
+  title: Cookie cats
   background: {fileID: -1571566032736510643, guid: 982d0cb473e693546900a403729c52b4, type: 3}
   backgroundOffset: {x: 0, y: 7.2700005}
   backgroundScale: 0.8
@@ -119,7 +119,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Pearl
-    text: For now. That was the last of this group.
+    text: For now. They won't stop until we find the mother.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -135,7 +135,71 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Amethyst
-    text: Man, I'm starving after that.
+    text: Hey, Steven. We got you something.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: A box of... no way! Cookie cats?! Where did you find these?
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Pearl
+    text: We heard they stopped making them. So we went out and got you a stash.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Amethyst
+    text: Okay, we kind of took them. Pearl went back and paid for them.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Garnet
+    text: All that matters is that you're happy.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -152,24 +216,8 @@ MonoBehaviour:
   - kind: 1
     actor: Steven
     text: 
-    seconds: 1.4
-    position: {x: 1.2, y: 0.8}
-    atPosition: 0
-    size: 0
-    condition: 
-    animation: 
-    facing: 0
-    wait: 1
-    label: 
-    flag: 
-    flagValue: 1
-    choices: []
-    note: 
-  - kind: 0
-    actor: Steven
-    text: Me too! And look, there's still one cookie cat in the freezer!
-    seconds: 0
-    position: {x: 0, y: 0}
+    seconds: 1.2
+    position: {x: 0.2, y: 0.8}
     atPosition: 0
     size: 0
     condition: 
@@ -201,7 +249,7 @@ MonoBehaviour:
     actor: 
     text: '*munch munch*'
     seconds: 1
-    position: {x: -1, y: 3.3}
+    position: {x: -0.6, y: 3.3}
     atPosition: 0
     size: 0
     condition: 
@@ -217,7 +265,7 @@ MonoBehaviour:
     actor: 
     text: 
     seconds: 0
-    position: {x: 1.2, y: 1.6}
+    position: {x: 0.2, y: 1.6}
     atPosition: 0
     size: 0
     condition: 
@@ -263,39 +311,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Steven
-    text: Whoa... I feel weird. A good weird! Like I could lift anything!
-    seconds: 0
-    position: {x: 0, y: 0}
-    atPosition: 0
-    size: 0
-    condition: 
-    animation: 
-    facing: 0
-    wait: 1
-    label: 
-    flag: 
-    flagValue: 1
-    choices: []
-    note: 
-  - kind: 0
-    actor: Steven
-    text: Is this it? Are these my powers?!
-    seconds: 0
-    position: {x: 0, y: 0}
-    atPosition: 0
-    size: 0
-    condition: 
-    animation: 
-    facing: 0
-    wait: 1
-    label: 
-    flag: 
-    flagValue: 1
-    choices: []
-    note: 
-  - kind: 0
-    actor: Amethyst
-    text: Ha! Dude, that was just ice cream.
+    text: Whoa! My gem is glowing! Is that from the cookie cat?!
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -324,10 +340,10 @@ MonoBehaviour:
     flag: 
     flagValue: 1
     choices:
-    - text: It has to be the cookie cat!
-      gotoLabel: sure
+    - text: Cookie cats give me powers!
+      gotoLabel: powers
       setFlag: 
-    - text: ...Maybe it was just a snack.
+    - text: Maybe it's just a really good snack.
       gotoLabel: snack
       setFlag: 
     note: 
@@ -342,14 +358,14 @@ MonoBehaviour:
     animation: 
     facing: 0
     wait: 1
-    label: sure
+    label: powers
     flag: 
     flagValue: 1
     choices: []
     note: 
   - kind: 0
     actor: Steven
-    text: It has to be the cookie cat! I can feel it!
+    text: Cookie cats give me powers! I just have to eat more!
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -365,7 +381,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Pearl
-    text: Steven, that is not how any of this works.
+    text: Steven, I really don't think that's how any of this works.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -413,7 +429,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Steven
-    text: ...Maybe it was just a really good snack.
+    text: Or maybe it was just a really good snack.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -428,8 +444,8 @@ MonoBehaviour:
     choices: []
     note: 
   - kind: 0
-    actor: Pearl
-    text: A very nice thought, Steven.
+    actor: Amethyst
+    text: Ha! Either way, I'm in.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -461,7 +477,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Garnet
-    text: The babies won't stop until their mother is dealt with. She's outside.
+    text: Listen. That's the mother. She's outside.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -477,7 +493,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Steven
-    text: Then let's go find her!
+    text: I'm coming too! I'm not staying in the house!
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
@@ -493,7 +509,7 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Garnet
-    text: Together.
+    text: ...Stay close to us.
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0

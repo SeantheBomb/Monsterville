@@ -70,7 +70,8 @@ public class CharacterAnimationsBaker : AssetPostprocessor
             case "run": return AnimState.Run;
             case "jump": return AnimState.Jump;
             case "hurt": return AnimState.Hurt;
-            case "punch": return AnimState.Punch;
+            case "punch":
+            case "attack": return AnimState.Punch;
             case "block": return AnimState.Block;
             default: return null;
         }
@@ -135,7 +136,7 @@ public class CharacterAnimationsBaker : AssetPostprocessor
 
         if (unmatched.Count > 0)
             Debug.LogWarning("[Characters] " + asepritePath + ": ignoring tags the game doesn't use: " + string.Join(", ", unmatched)
-                + ". The ones it uses are Idle, Run, Jump, Hurt, Punch and Block.");
+                + ". The ones it uses are Idle, Run, Jump, Hurt, Punch (or Attack) and Block.");
 
         if (isNew)
             AssetDatabase.CreateAsset(set, assetPath);
