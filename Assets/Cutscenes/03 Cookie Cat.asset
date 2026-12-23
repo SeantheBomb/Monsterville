@@ -232,6 +232,103 @@ MonoBehaviour:
   - kind: 2
     actor: Steven
     text: 
+    seconds: 0.4
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Jump
+    facing: 1
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Wait, first I have to sing the song! You can't eat a cookie cat without
+      the song.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: "\u266B (Steven sings the Cookie Cat song) \u266B"
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 2
+    actor: Steven
+    text: 
+    seconds: 0.4
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Jump
+    facing: 1
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 9
+    actor: 
+    text: "\u266B"
+    seconds: 1
+    position: {x: 0.2, y: 3.3}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: text
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Amethyst
+    text: Ha! He actually did the whole thing.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 2
+    actor: Steven
+    text: 
     seconds: 0.5
     position: {x: 0, y: 0}
     atPosition: 0

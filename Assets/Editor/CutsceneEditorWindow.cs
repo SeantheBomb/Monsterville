@@ -240,17 +240,29 @@ public class CutsceneEditorWindow : EditorWindow
                 Swap(i, i - 1);
             if (GUILayout.Button("\u25BC", GUILayout.Width(24f)) && i < asset.steps.Count - 1)
                 Swap(i, i + 1);
-            if (GUILayout.Button("+", GUILayout.Width(24f)))
+            if (GUILayout.Button(new GUIContent("+", "Insert a new empty line after this step (same speaker)"), GUILayout.Width(24f)))
             {
+                Undo.RecordObject(asset, "Insert Step");
+                CutsceneStep fresh = new CutsceneStep { kind = s.kind == StepKind.Say ? StepKind.Say : StepKind.Say, actor = s.actor, text = "..." };
+                if (s.kind != StepKind.Say && asset.actors.Count > 0)
+                    fresh.actor = asset.actors[0].id;
+                asset.steps.Insert(i + 1, fresh);
+                selected = i + 1;
+                StructureChanged();
+            }
+            if (GUILayout.Button(new GUIContent("\u2398", "Duplicate this step"), GUILayout.Width(24f)))
+            {
+                Undo.RecordObject(asset, "Duplicate Step");
                 asset.steps.Insert(i + 1, Clone(s));
                 selected = i + 1;
-                GUIUtility.ExitGUI();
+                StructureChanged();
             }
             if (GUILayout.Button("x", GUILayout.Width(24f)))
             {
+                Undo.RecordObject(asset, "Delete Step");
                 asset.steps.RemoveAt(i);
                 selected = -1;
-                GUIUtility.ExitGUI();
+                StructureChanged();
             }
             EditorGUILayout.EndHorizontal();
 
@@ -267,12 +279,26 @@ public class CutsceneEditorWindow : EditorWindow
         asset.steps[b] = t;
         if (selected == a) selected = b;
         else if (selected == b) selected = a;
+        StructureChanged();
+    }
+
+    //IMGUI keeps a text box's half-typed contents by position, so after the list changes shape a focused box would
+    //show (and write back) the text of whichever step used to be there. Dropping focus first stops that.
+    void StructureChanged()
+    {
+        GUI.FocusControl(null);
+        GUIUtility.keyboardControl = 0;
+        EditorUtility.SetDirty(asset);
         GUIUtility.ExitGUI();
     }
 
     static CutsceneStep Clone(CutsceneStep s)
     {
-        return JsonUtility.FromJson<CutsceneStep>(JsonUtility.ToJson(s));
+        CutsceneStep copy = JsonUtility.FromJson<CutsceneStep>(JsonUtility.ToJson(s));
+        copy.choices = new List<CutsceneChoice>();
+        foreach (CutsceneChoice c in s.choices)
+            copy.choices.Add(new CutsceneChoice { text = c.text, gotoLabel = c.gotoLabel, setFlag = c.setFlag });
+        return copy;
     }
 
     string[] ActorIds()
@@ -445,6 +471,8 @@ public class CutsceneEditorWindow : EditorWindow
         int at = selected >= 0 && selected < asset.steps.Count ? selected + 1 : asset.steps.Count;
         asset.steps.Insert(at, step);
         selected = at;
+        GUI.FocusControl(null);
+        GUIUtility.keyboardControl = 0;
         EditorUtility.SetDirty(asset);
     }
 
