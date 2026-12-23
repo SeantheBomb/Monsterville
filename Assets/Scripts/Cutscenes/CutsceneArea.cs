@@ -44,10 +44,10 @@ public class CutsceneArea : MonoBehaviour
 
     IEnumerator Begin()
     {
-        //let the fade finish and any checkpoint restore have its say first
-        for (int i = 0; i < 3; i++)
-            yield return null;
-        while (AreaManager.Busy)
+        //start while the screen is still covered by the area change's fade, so the stage is already up when it opens
+        //(waiting for the fade to finish showed the parking spot, Steven alone in a void, for a moment). Two frames is
+        //enough for the area manager to finish moving in and for a checkpoint restore to have its say
+        for (int i = 0; i < 2; i++)
             yield return null;
         AreaManager manager = AreaManager.Instance;
         if (manager == null || manager.Current != area || cutscene == null)

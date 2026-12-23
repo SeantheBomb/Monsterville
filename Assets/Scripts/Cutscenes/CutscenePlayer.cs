@@ -712,23 +712,26 @@ public class CutscenePlayer : MonoBehaviour
         return true;
     }
 
+    //line breaks typed into the text start a new line; everything else wraps at the width
     List<string> Wrap(string text, int size, float maxWidth)
     {
         List<string> lines = new List<string>();
-        string line = "";
-        foreach (string word in text.Split(' '))
+        foreach (string paragraph in text.Replace("\r", "").Split('\n'))
         {
-            string tryLine = line.Length == 0 ? word : line + " " + word;
-            if (line.Length > 0 && SuStyle.TextWidth(tryLine, size) > maxWidth)
+            string line = "";
+            foreach (string word in paragraph.Split(' '))
             {
-                lines.Add(line);
-                line = word;
+                string tryLine = line.Length == 0 ? word : line + " " + word;
+                if (line.Length > 0 && SuStyle.TextWidth(tryLine, size) > maxWidth)
+                {
+                    lines.Add(line);
+                    line = word;
+                }
+                else
+                    line = tryLine;
             }
-            else
-                line = tryLine;
-        }
-        if (line.Length > 0)
             lines.Add(line);
+        }
         return lines;
     }
 
@@ -747,6 +750,8 @@ public class CutscenePlayer : MonoBehaviour
             bubble.widest = 0f;
             foreach (string l in bubble.lines)
                 bubble.widest = Mathf.Max(bubble.widest, SuStyle.TextWidth(l, size));
+            //measuring and drawing can differ by a few pixels (and symbols like the music note come from a fallback font), so leave room
+            bubble.widest = bubble.widest * 1.06f + 12f;
             bubble.tagWidth = bubble.def != null ? SuStyle.TextWidth(bubble.def.displayName ?? "", 22) + 40f : 0f;
         }
         float width = bubble.widest + 56f, height = bubble.lines.Count * lineHeight + 34f;
@@ -788,7 +793,7 @@ public class CutscenePlayer : MonoBehaviour
                 typed.Append('\n');
             remaining -= l.Length + 1;
         }
-        SuStyle.PlainText(new Rect(rect.x + 28f, rect.y + 22f, width, height - 24f), typed.ToString(), size, SuStyle.Plum, TextAnchor.UpperLeft);
+        SuStyle.PlainText(new Rect(rect.x + 28f, rect.y + 22f, width - 40f, height - 24f), typed.ToString(), size, SuStyle.Plum, TextAnchor.UpperLeft);
 
         if (bubble.def != null && !string.IsNullOrEmpty(bubble.def.displayName))
         {

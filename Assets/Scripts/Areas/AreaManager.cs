@@ -92,12 +92,33 @@ public class AreaManager : MonoBehaviour
                 body.linearVelocity = Vector2.zero;
         }
 
+        BringFreezerToBossFight(area, traveller, carried);
+
         Arrived?.Invoke(area);
 
         //let physics settle for a moment before handing control back
         yield return new WaitForSeconds(0.1f);
         yield return Fade(0f);
         busy = false;
+    }
+
+    //the freezer is the only way to hurt the boss. If it got left behind (thrown away in the last fight, a cutscene in between),
+    //it turns up beside Steven when the boss fight starts
+    static void BringFreezerToBossFight(Area area, Fighter traveller, CarryRigidbodyPickup carried)
+    {
+        if (area.GetComponentInChildren<BossFight>(true) == null)
+            return;
+        foreach (CarryRigidbodyPickup item in FindObjectsByType<CarryRigidbodyPickup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (item == carried || item.IsHeld || item.GetComponentInParent<Area>() == area)
+                continue;
+            item.transform.SetParent(area.transform, true);
+            item.gameObject.SetActive(true);
+            item.transform.position = traveller.transform.position + new Vector3(1.5f, 0.6f, 0f);
+            Rigidbody2D body = item.GetComponent<Rigidbody2D>();
+            if (body != null)
+                body.linearVelocity = Vector2.zero;
+        }
     }
 
     IEnumerator Fade(float target)
