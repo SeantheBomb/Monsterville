@@ -1,0 +1,532 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e8de408facbd3a4592d19b751628e06, type: 3}
+  m_Name: 01 Big Donut
+  m_EditorClassIdentifier: Assembly-CSharp::CutsceneAsset
+  title: The Big Donut
+  background: {fileID: 0}
+  backgroundOffset: {x: 0, y: 0}
+  backgroundScale: 1
+  cameraSize: 3
+  cameraStart: {x: 0, y: 3.2}
+  backgroundColor: {r: 1, g: 0.86, b: 0.72, a: 1}
+  floorColor: {r: 0.82, g: 0.55, b: 0.5, a: 1}
+  floorHeight: 0.8
+  skippable: 1
+  pausePlayer: 0
+  actors:
+  - id: Steven
+    displayName: Steven
+    nameColor: {r: 0.97, g: 0.52, b: 0.68, a: 1}
+    animations: {fileID: 11400000, guid: 387611755a3ea584ebe633299680901c, type: 2}
+    sprite: {fileID: 0}
+    start: {x: -6.3, y: 0.8}
+    facing: 1
+    scale: 1
+    visibleAtStart: 0
+    voiceOnly: 0
+    headHeight: 1.1
+  - id: Lars
+    displayName: Lars
+    nameColor: {r: 0.98, g: 0.7, b: 0.55, a: 1}
+    animations: {fileID: 0}
+    sprite: {fileID: 0}
+    start: {x: 3.8, y: 0.8}
+    facing: -1
+    scale: 1
+    visibleAtStart: 1
+    voiceOnly: 0
+    headHeight: 2
+  - id: Freezer
+    displayName: 
+    nameColor: {r: 1, g: 1, b: 1, a: 1}
+    animations: {fileID: 0}
+    sprite: {fileID: 21300000, guid: d634225e760b05748bbedea51ed658e1, type: 3}
+    start: {x: 2.6, y: 0.8}
+    facing: -1
+    scale: 1
+    visibleAtStart: 1
+    voiceOnly: 0
+    headHeight: 1
+  steps:
+  - kind: 8
+    actor: 
+    text: 
+    seconds: 0.6
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 0
+    choices: []
+    note: 
+  - kind: 4
+    actor: 
+    text: 
+    seconds: 0.3
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 5
+    actor: Steven
+    text: 
+    seconds: 0
+    position: {x: -6.3, y: 0.8}
+    atPosition: 1
+    size: 0
+    condition: 
+    animation: 
+    facing: 1
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 1
+    actor: Steven
+    text: 
+    seconds: 0
+    position: {x: -2.2, y: 0.8}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Hi, Lars! Anything good in the back today?
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Lars
+    text: Not unless you like dust. I'm cleaning out the storeroom, and this thing
+      is in the way.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 7
+    actor: 
+    text: 
+    seconds: 1
+    position: {x: 1.2, y: 3.2}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Lars
+    text: An ancient cookie cat freezer. It hasn't kept anything cold in years.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Whoa! A real cookie cat freezer?
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 11
+    actor: 
+    text: What does Steven say?
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices:
+    - text: Can I have it?
+      gotoLabel: ask
+      setFlag: 
+    - text: Is it totally broken?
+      gotoLabel: broken
+      setFlag: 
+    note: 
+  - kind: 12
+    actor: 
+    text: 
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: ask
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Can I have it? Please? I'll carry it out myself!
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Lars
+    text: Honestly, you'd be doing me a favour.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 13
+    actor: 
+    text: 
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: merge
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 12
+    actor: 
+    text: 
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: broken
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Is it totally broken?
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Lars
+    text: Dead as a doorknob. But it's built like a tank.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Then it's perfect! Can I take it?
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Lars
+    text: Take it. Please.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 12
+    actor: 
+    text: 
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: merge
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Lars
+    text: 'Fair warning: it''s heavy. Pick it up, carry it, and if you''re really
+      desperate, you can throw it.'
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Got it! Thanks, Lars, you're the best!
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Lars
+    text: Yeah, yeah. And don't come back asking for it, okay?
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 1
+    actor: Steven
+    text: 
+    seconds: 1.2
+    position: {x: 2.6, y: 0.8}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 6
+    actor: Freezer
+    text: 
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 2
+    actor: Steven
+    text: 
+    seconds: 0.3
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Idle
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 7
+    actor: 
+    text: 
+    seconds: 0.6
+    position: {x: 0, y: 3.2}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 1
+    actor: Steven
+    text: 
+    seconds: 2.4
+    position: {x: -6.4, y: 0.8}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Run
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 8
+    actor: 
+    text: 
+    seconds: 0.7
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 

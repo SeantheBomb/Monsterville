@@ -73,3 +73,5 @@ The boss is built from your four sprites (head, mane, body segment, tail) and cu
 - **Poof and gem art** (the four gem sprites are in and used). Still wanted: a **bubble** for the end of the boss fight, 64x64, 4-frame wobble loop plus a 3-frame "pop in" (it is a plain pink circle now), and a small **sparkle** that rises off a poofed gem, 8x8, 4 frames. The Gems' own poof reuses the DeathPoof effect.
 - **Smash effect** for the freezer hitting a centipede baby, 32x32, 4 frames (it shows "SMASH!" text for now).
 - **Freezer marker**, a bobbing arrow, 16x24, 2 frames, for when the freezer has been dropped during the boss fight (a yellow star for now).
+- **Cutscene art.** Lars (idle plus a talking pose, he is a plain orange stand-in right now), a Big Donut interior background (a flat peach room for now), and Steven poses for eating a cookie cat and cheering. Odette's Gems and Steven already work as cutscene actors; extra poses (Garnet and Pearl surprised, Amethyst laughing) would help.
+

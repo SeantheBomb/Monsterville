@@ -196,7 +196,7 @@ public class CombatFeedback : MonoBehaviour
         if (Event.current.type != EventType.Repaint)
             return;
         Camera cam = Camera.main;
-        if (cam == null)
+        if (cam == null || CutscenePlayer.FullScreen)
             return;
 
         SuStyle.Begin();

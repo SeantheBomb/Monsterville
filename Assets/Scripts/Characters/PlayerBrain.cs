@@ -12,7 +12,7 @@ public class PlayerBrain : FighterBrain
     private void Update()
     {
         //standing still while the screen fades between areas
-        if (AreaManager.Busy)
+        if (AreaManager.Busy || CutscenePlayer.Blocking)
         {
             fighter.Move(0f);
             fighter.SetBlocking(false);

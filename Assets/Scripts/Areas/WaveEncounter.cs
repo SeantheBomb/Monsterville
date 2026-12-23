@@ -26,6 +26,11 @@ public class WaveEncounter : MonoBehaviour
     public GameObject enemyPrefab;
     [Tooltip("Where enemies walk in from. They alternate sides, favouring whichever side has fewer enemies")]
     public Transform leftSpawn, rightSpawn;
+    [Tooltip("Enemies appear anywhere between the two spawn points (not just at the ends), away from the party, so nobody gets cornered")]
+    public bool spawnAnywhere = true;
+    [Tooltip("Try to appear at least this far from every party member")]
+    public float minSpawnDistance = 4f;
+    public float spawnWarningTime = 0.7f;
 
     public Wave[] waves;
 
@@ -57,12 +62,14 @@ public class WaveEncounter : MonoBehaviour
     Color bannerColor = Color.white;
 
     readonly List<Fighter> spawned = new List<Fighter>();
+    int pending;
 
     public int Alive
     {
         get
         {
             int n = 0;
+            n += pending;
             for (int i = spawned.Count - 1; i >= 0; i--)
             {
                 if (spawned[i] == null)
@@ -181,32 +188,92 @@ public class WaveEncounter : MonoBehaviour
 
     void SpawnOne()
     {
-        //the side with fewer enemies near it gets the next one, so the fight spreads across the arena
-        float middle = (leftSpawn.position.x + rightSpawn.position.x) * 0.5f;
-        int onLeft = 0, onRight = 0;
-        foreach (Fighter f in spawned)
+        Vector2 point;
+        int facing;
+        if (spawnAnywhere)
+            point = PickSpot(out facing);
+        else
         {
-            if (f == null || !f.IsAlive)
-                continue;
-            if (f.Position.x < middle)
-                onLeft++;
-            else
-                onRight++;
+            //the old way: the end with fewer enemies near it gets the next one
+            float middle = (leftSpawn.position.x + rightSpawn.position.x) * 0.5f;
+            int onLeft = 0, onRight = 0;
+            foreach (Fighter f in spawned)
+            {
+                if (f == null || !f.IsAlive)
+                    continue;
+                if (f.Position.x < middle)
+                    onLeft++;
+                else
+                    onRight++;
+            }
+            bool left = onLeft == onRight ? !lastSpawnLeft : onLeft < onRight;
+            lastSpawnLeft = left;
+            point = (left ? leftSpawn : rightSpawn).position;
+            facing = left ? 1 : -1;
         }
-        bool left = onLeft == onRight ? !lastSpawnLeft : onLeft < onRight;
-        lastSpawnLeft = left;
+        StartCoroutine(SpawnAt(point, facing));
+    }
 
-        Transform point = left ? leftSpawn : rightSpawn;
-        GameObject enemy = Instantiate(enemyPrefab, point.position, Quaternion.identity, transform);
+    //a spot along the floor far from the party (and not on top of other enemies): the best of a handful of random tries
+    Vector2 PickSpot(out int facing)
+    {
+        float x0 = Mathf.Min(leftSpawn.position.x, rightSpawn.position.x) + 1f, x1 = Mathf.Max(leftSpawn.position.x, rightSpawn.position.x) - 1f;
+        float y = leftSpawn.position.y;
+        float bestScore = float.MinValue, bestX = x0;
+        for (int i = 0; i < 14; i++)
+        {
+            float x = Random.Range(x0, x1);
+            float party = 99f, enemy = 99f;
+            foreach (Fighter f in Fighter.All)
+            {
+                if (!f.IsAlive)
+                    continue;
+                float d = Mathf.Abs(f.Position.x - x);
+                if (f.team == Team.Gems)
+                    party = Mathf.Min(party, d);
+                else if (f.team == Team.Centipedes)
+                    enemy = Mathf.Min(enemy, d);
+            }
+            float score = Mathf.Min(party, minSpawnDistance * 2f) + 0.3f * Mathf.Min(enemy, 5f) + (party < minSpawnDistance ? -10f : 0f);
+            if (score > bestScore)
+            {
+                bestScore = score;
+                bestX = x;
+            }
+        }
+        //they come in facing the nearest of the party
+        float nearest = 0f, nearestDistance = float.MaxValue;
+        foreach (Fighter f in Fighter.All)
+            if (f.team == Team.Gems && f.IsAlive && Mathf.Abs(f.Position.x - bestX) < nearestDistance)
+            {
+                nearestDistance = Mathf.Abs(f.Position.x - bestX);
+                nearest = f.Position.x;
+            }
+        facing = nearest >= bestX ? 1 : -1;
+        return new Vector2(bestX, y);
+    }
+
+    //a warning mark first, so nothing appears out of thin air right next to someone
+    System.Collections.IEnumerator SpawnAt(Vector2 point, int facing)
+    {
+        pending++;
+        if (spawnWarningTime > 0f)
+        {
+            CombatFeedback.Text(point + Vector2.up * 1.1f, "!", SuStyle.Coral, 44);
+            CombatFeedback.Puff(point + Vector2.up * 0.2f);
+            yield return new WaitForSeconds(spawnWarningTime);
+        }
+        pending--;
+        GameObject enemy = Instantiate(enemyPrefab, point, Quaternion.identity, transform);
         enemy.name = enemyPrefab.name;
         Fighter fighter = enemy.GetComponent<Fighter>();
-        fighter.Motor.Face(left ? 1 : -1);
+        fighter.Motor.Face(facing);
         CentipedeBrain brain = enemy.GetComponent<CentipedeBrain>();
         if (brain != null)
             brain.aggroRange = enemyAggroRange;
         spawned.Add(fighter);
         fighter.Died += OnEnemyDied;
-        CombatFeedback.Puff(point.position + Vector3.up * 0.3f);
+        CombatFeedback.Puff(point + Vector2.up * 0.3f);
     }
 
     void OnEnemyDied(Fighter f)

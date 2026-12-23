@@ -420,6 +420,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c12b6eb18f4b314429be110d43644b92, type: 3}
+--- !u!1 &124472125
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 124472126}
+  m_Layer: 0
+  m_Name: Parking Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &124472126
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 124472125}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 60, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1660852041}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &150000642
 GameObject:
   m_ObjectHideFlags: 0
@@ -1158,6 +1189,7 @@ GameObject:
   m_Component:
   - component: {fileID: 330882450}
   - component: {fileID: 330882449}
+  - component: {fileID: 330882451}
   m_Layer: 0
   m_Name: Area_BossArena
   m_TagString: Untagged
@@ -1213,6 +1245,22 @@ Transform:
   - {fileID: 566639078}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &330882451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330882448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6304f3c2280624c8694c0766fcd02d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldBounds
+  min: {x: -17.5, y: -8}
+  max: {x: 17.5, y: 12}
+  buildWalls: 1
+  fallMargin: 3
 --- !u!1 &341749752
 GameObject:
   m_ObjectHideFlags: 0
@@ -1395,6 +1443,71 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &348836337
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 348836340}
+  - component: {fileID: 348836339}
+  - component: {fileID: 348836338}
+  m_Layer: 0
+  m_Name: Area_Cutscene_CookieCat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &348836338
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 348836337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11497f9ca0292b74e86fa1a3578c4c82, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CutsceneArea
+  cutscene: {fileID: 11400000, guid: 7fa41eb9f52ceb74f8659668ab3b3b06, type: 2}
+  next: {fileID: 330882449}
+  nextSpawn: {fileID: 0}
+  restartGameAtEnd: 1
+--- !u!114 &348836339
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 348836337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad9529fbdb5a6e140a8af858bc9e3ab7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Area
+  displayName: Area_Cutscene_CookieCat
+  spawnPoint: {fileID: 553230321}
+  clampCameraToBackdrop: 0
+--- !u!4 &348836340
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 348836337}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 200, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 553230321}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &351796384
 GameObject:
   m_ObjectHideFlags: 0
@@ -1877,6 +1990,7 @@ GameObject:
   m_Component:
   - component: {fileID: 452001466}
   - component: {fileID: 452001467}
+  - component: {fileID: 452001468}
   m_Layer: 0
   m_Name: Area_Outdoors
   m_TagString: Untagged
@@ -1924,6 +2038,7 @@ Transform:
   - {fileID: 150000643}
   - {fileID: 487255424}
   - {fileID: 802072227}
+  - {fileID: 1116522602}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &452001467
@@ -1941,6 +2056,22 @@ MonoBehaviour:
   displayName: Outdoors
   spawnPoint: {fileID: 150000643}
   clampCameraToBackdrop: 0
+--- !u!114 &452001468
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 452001465}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6304f3c2280624c8694c0766fcd02d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldBounds
+  min: {x: -37.8, y: -12}
+  max: {x: 20, y: 30}
+  buildWalls: 1
+  fallMargin: 3
 --- !u!1 &460306509
 GameObject:
   m_ObjectHideFlags: 0
@@ -2019,6 +2150,37 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!1 &461000109
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 461000110}
+  m_Layer: 0
+  m_Name: Parking Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &461000110
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 461000109}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 60, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1175831796}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &467942914
 GameObject:
   m_ObjectHideFlags: 0
@@ -2286,6 +2448,71 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!1 &535513388
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 535513391}
+  - component: {fileID: 535513390}
+  - component: {fileID: 535513389}
+  m_Layer: 0
+  m_Name: Area_Cutscene_Ending
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &535513389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 535513388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11497f9ca0292b74e86fa1a3578c4c82, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CutsceneArea
+  cutscene: {fileID: 11400000, guid: 2588c7045355336428d9fa6c8a5ccda5, type: 2}
+  next: {fileID: 0}
+  nextSpawn: {fileID: 0}
+  restartGameAtEnd: 1
+--- !u!114 &535513390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 535513388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad9529fbdb5a6e140a8af858bc9e3ab7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Area
+  displayName: Area_Cutscene_Ending
+  spawnPoint: {fileID: 2021386690}
+  clampCameraToBackdrop: 0
+--- !u!4 &535513391
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 535513388}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 240, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2021386690}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &541507212
 GameObject:
   m_ObjectHideFlags: 0
@@ -2377,6 +2604,37 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &553230320
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 553230321}
+  m_Layer: 0
+  m_Name: Parking Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &553230321
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553230320}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 60, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 348836340}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &566639077
 GameObject:
   m_ObjectHideFlags: 0
@@ -2439,6 +2697,8 @@ MonoBehaviour:
   onVictory:
     m_PersistentCalls:
       m_Calls: []
+  afterVictory: {fileID: 535513390}
+  afterVictoryDelay: 6.5
 --- !u!1 &619779660
 GameObject:
   m_ObjectHideFlags: 0
@@ -2560,7 +2820,11 @@ MonoBehaviour:
   - {fileID: 452001467}
   - {fileID: 1661007472}
   - {fileID: 330882449}
-  startArea: {fileID: 452001467}
+  - {fileID: 1175831795}
+  - {fileID: 1660852040}
+  - {fileID: 348836339}
+  - {fileID: 535513390}
+  startArea: {fileID: 1175831795}
   fadeTime: 0.3
 --- !u!4 &643196710
 Transform:
@@ -2713,7 +2977,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 301162117ad20a746a9a32f22afcd2a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AreaGate
-  destination: {fileID: 330882449}
+  destination: {fileID: 348836339}
   destinationSpawn: {fileID: 0}
   requiredItem: {fileID: 1095980662}
   enterPrompt: Press S to go outside
@@ -2959,7 +3223,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 301162117ad20a746a9a32f22afcd2a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AreaGate
-  destination: {fileID: 1661007472}
+  destination: {fileID: 1660852040}
   destinationSpawn: {fileID: 0}
   requiredItem: {fileID: 1095980662}
   enterPrompt: Press S to go inside
@@ -4077,6 +4341,58 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &1116522601
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1116522602}
+  - component: {fileID: 1116522603}
+  m_Layer: 0
+  m_Name: Lars Yells
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1116522602
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1116522601}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 452001466}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1116522603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1116522601}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e166548a4c170d42b4f0bf8b392e39c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CutsceneTrigger
+  cutscene: {fileID: 11400000, guid: 5404855b55896fa469953704eecea5d0, type: 2}
+  when: 1
+  distance: 9
+  seconds: 2.5
+  once: 0
+  cooldown: 30
+  requireFlag: 
+  setFlag: 
 --- !u!4 &1118137826 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3952784449344413459, guid: c12b6eb18f4b314429be110d43644b92, type: 3}
@@ -4563,6 +4879,71 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!1 &1175831793
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1175831796}
+  - component: {fileID: 1175831795}
+  - component: {fileID: 1175831794}
+  m_Layer: 0
+  m_Name: Area_Cutscene_BigDonut
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &1175831794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1175831793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11497f9ca0292b74e86fa1a3578c4c82, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CutsceneArea
+  cutscene: {fileID: 11400000, guid: ae958d529f2bee6468823f2fa85efbf2, type: 2}
+  next: {fileID: 452001467}
+  nextSpawn: {fileID: 0}
+  restartGameAtEnd: 1
+--- !u!114 &1175831795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1175831793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad9529fbdb5a6e140a8af858bc9e3ab7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Area
+  displayName: Area_Cutscene_BigDonut
+  spawnPoint: {fileID: 461000110}
+  clampCameraToBackdrop: 0
+--- !u!4 &1175831796
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1175831793}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 120, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 461000110}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1197778546
 GameObject:
   m_ObjectHideFlags: 0
@@ -5419,6 +5800,71 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: -8435245712485981826, guid: 749b4eeea593ba04b89a7c43f658603c, type: 3}
+--- !u!1 &1660852039
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1660852041}
+  - component: {fileID: 1660852040}
+  - component: {fileID: 1660852042}
+  m_Layer: 0
+  m_Name: Area_Cutscene_TempleFight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &1660852040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1660852039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad9529fbdb5a6e140a8af858bc9e3ab7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Area
+  displayName: Area_Cutscene_TempleFight
+  spawnPoint: {fileID: 124472126}
+  clampCameraToBackdrop: 0
+--- !u!4 &1660852041
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1660852039}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 160, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 124472126}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1660852042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1660852039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11497f9ca0292b74e86fa1a3578c4c82, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CutsceneArea
+  cutscene: {fileID: 11400000, guid: 06fbc8f794c2cf64fa098c766da9eec5, type: 2}
+  next: {fileID: 1661007472}
+  nextSpawn: {fileID: 0}
+  restartGameAtEnd: 1
 --- !u!1 &1661007471
 GameObject:
   m_ObjectHideFlags: 0
@@ -5429,6 +5875,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1661007473}
   - component: {fileID: 1661007472}
+  - component: {fileID: 1661007474}
   m_Layer: 0
   m_Name: Area_TempleInside
   m_TagString: Untagged
@@ -5477,6 +5924,22 @@ Transform:
   - {fileID: 1670243259}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1661007474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1661007471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6304f3c2280624c8694c0766fcd02d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorldBounds
+  min: {x: -17, y: -8}
+  max: {x: 17, y: 14}
+  buildWalls: 0
+  fallMargin: 3
 --- !u!1 &1670243258
 GameObject:
   m_ObjectHideFlags: 0
@@ -5526,6 +5989,9 @@ MonoBehaviour:
   enemyPrefab: {fileID: 3376699433364881295, guid: e570336ea60342640b69d9b94858dbee, type: 3}
   leftSpawn: {fileID: 1153216816}
   rightSpawn: {fileID: 1075586767}
+  spawnAnywhere: 1
+  minSpawnDistance: 4
+  spawnWarningTime: 0.7
   waves:
   - name: Wave 1
     count: 2
@@ -6319,6 +6785,37 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &2021386689
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2021386690}
+  m_Layer: 0
+  m_Name: Parking Spot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2021386690
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2021386689}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 60, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 535513391}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2037925690
 GameObject:
   m_ObjectHideFlags: 0
@@ -7517,3 +8014,7 @@ SceneRoots:
   - {fileID: 643196710}
   - {fileID: 1205919879}
   - {fileID: 330882450}
+  - {fileID: 1175831796}
+  - {fileID: 1660852041}
+  - {fileID: 348836340}
+  - {fileID: 535513391}

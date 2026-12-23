@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e8de408facbd3a4592d19b751628e06, type: 3}
+  m_Name: Mini - Lars Yells
+  m_EditorClassIdentifier: Assembly-CSharp::CutsceneAsset
+  title: Lars yells
+  background: {fileID: 0}
+  backgroundOffset: {x: 0, y: 0}
+  backgroundScale: 1
+  cameraSize: 3
+  cameraStart: {x: 0, y: 3.2}
+  backgroundColor: {r: 0, g: 0, b: 0, a: 1}
+  floorColor: {r: 0, g: 0, b: 0, a: 0}
+  floorHeight: 0.8
+  skippable: 1
+  pausePlayer: 0
+  actors:
+  - id: Lars
+    displayName: Lars
+    nameColor: {r: 0.98, g: 0.7, b: 0.55, a: 1}
+    animations: {fileID: 0}
+    sprite: {fileID: 0}
+    start: {x: 0, y: 0}
+    facing: 1
+    scale: 1
+    visibleAtStart: 1
+    voiceOnly: 1
+    headHeight: 1.7
+  steps:
+  - kind: 0
+    actor: Lars
+    text: HEY! You forgot the freezer! It's not going to carry itself!
+    seconds: 3.8
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 

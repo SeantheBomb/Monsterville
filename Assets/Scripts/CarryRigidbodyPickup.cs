@@ -32,6 +32,7 @@ public class CarryRigidbodyPickup : MonoBehaviour
     private void OnDisable() { All.Remove(this); }
 
     //true from the moment it is thrown until it first touches something
+    public bool IsHeld => carrier != null;
     public bool InFlight => thrown && body != null && body.simulated;
 
     //still a weapon: in flight, or just after bumping into scenery (a clipped platform edge shouldn't waste a good throw)

@@ -293,7 +293,7 @@ public class CarryRigidbody : MonoBehaviour
     //the prompts at the bottom of the screen: how to pick it up, and how to throw it the first time
     private void OnGUI()
     {
-        if (Event.current.type != EventType.Repaint || fighter == null || !fighter.IsAlive || AreaManager.Busy || BossFight.Running)
+        if (Event.current.type != EventType.Repaint || fighter == null || !fighter.IsAlive || AreaManager.Busy || BossFight.Running || CutscenePlayer.FullScreen)
             return;
         string text = null;
         bool pad = GamePad.Connected;

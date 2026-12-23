@@ -113,6 +113,31 @@ public static class SuStyle
         return label;
     }
 
+    //a label under the mouse is drawn in its hover colour, which was a pale grey: every state gets the same colour
+    static void Tint(GUIStyle s, Color c)
+    {
+        s.normal.textColor = s.hover.textColor = s.active.textColor = s.focused.textColor = c;
+        s.onNormal.textColor = s.onHover.textColor = s.onActive.textColor = s.onFocused.textColor = c;
+    }
+
+    //make sure the lettering font has every character of this text ready at this size, so it never shows half-built
+    public static void Warm(string text, int size)
+    {
+        Font f = Lettering();
+        if (f != null && !string.IsNullOrEmpty(text))
+            f.RequestCharactersInTexture(text, size, FontStyle.Bold);
+    }
+
+    //plain text in one colour with no outline (for dialogue on a light bubble)
+    public static void PlainText(Rect rect, string text, int size, Color fill, TextAnchor anchor = TextAnchor.MiddleLeft)
+    {
+        GUIStyle s = Label();
+        s.fontSize = size;
+        s.alignment = anchor;
+        Tint(s, fill);
+        GUI.Label(rect, text, s);
+    }
+
     //text with a thick dark outline, the way the show letters its titles
     public static void Text(Rect rect, string text, int size, Color fill, TextAnchor anchor = TextAnchor.MiddleCenter, float outline = 2f)
     {
@@ -120,13 +145,13 @@ public static class SuStyle
         s.fontSize = size;
         s.alignment = anchor;
         Color edge = new Color(Plum.r, Plum.g, Plum.b, fill.a);
-        s.normal.textColor = edge;
+        Tint(s, edge);
         for (int i = 0; i < 8; i++)
         {
             float a = i * Mathf.PI / 4f;
             GUI.Label(new Rect(rect.x + Mathf.Round(Mathf.Cos(a) * outline), rect.y + Mathf.Round(Mathf.Sin(a) * outline), rect.width, rect.height), text, s);
         }
-        s.normal.textColor = fill;
+        Tint(s, fill);
         GUI.Label(rect, text, s);
     }
 

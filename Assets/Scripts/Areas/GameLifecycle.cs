@@ -120,6 +120,9 @@ public class GameLifecycle : MonoBehaviour
 
     void OnArrived(Area area)
     {
+        //story scenes are not places to restart from
+        if (area.GetComponent<CutsceneArea>() != null)
+            return;
         checkpointArea = area.name;
         if (area.name == "Area_TempleInside")
             Tip("fight", "Attack with J  -  block with K  -  hold both to stay safe!", "Attack with Square  -  block with Circle");
@@ -173,6 +176,17 @@ public class GameLifecycle : MonoBehaviour
         }
     }
 
+    //the story is over: forget every checkpoint and start again from the very beginning
+    public void NewGame()
+    {
+        if (state == State.Restarting)
+            return;
+        ForgetEverything();
+        state = State.Restarting;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().path);
+    }
+
     public void Replay()
     {
         if (state == State.Restarting)
@@ -184,7 +198,7 @@ public class GameLifecycle : MonoBehaviour
 
     private void OnGUI()
     {
-        if (Event.current.type == EventType.Repaint && tip != null && Time.unscaledTime < tipUntil && state == State.Playing)
+        if (Event.current.type == EventType.Repaint && tip != null && Time.unscaledTime < tipUntil && state == State.Playing && !CutscenePlayer.FullScreen)
         {
             float age = Time.unscaledTime - tipFrom, left = tipUntil - Time.unscaledTime;
             float a = Mathf.Clamp01(Mathf.Min(age * 3f, left * 2f));

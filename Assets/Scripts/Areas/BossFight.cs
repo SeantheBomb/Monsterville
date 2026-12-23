@@ -25,6 +25,9 @@ public class BossFight : MonoBehaviour
     public string bossName = "MAMA CENTIPEDE";
 
     public UnityEvent onVictory;
+    [Tooltip("The cutscene area to go to once the boss is beaten")]
+    public Area afterVictory;
+    public float afterVictoryDelay = 6.5f;
 
     readonly List<GemBrain> gems = new List<GemBrain>();
     //true while a boss fight has the camera, so other camera helpers stand aside
@@ -209,6 +212,19 @@ public class BossFight : MonoBehaviour
             if (f.team == Team.Gems && f.IsAlive)
                 f.Heal(f.maxHealth);
         onVictory?.Invoke();
+        if (afterVictory != null)
+            StartCoroutine(GoToEnding());
+    }
+
+    IEnumerator GoToEnding()
+    {
+        yield return new WaitForSeconds(afterVictoryDelay);
+        Fighter player = null;
+        foreach (Fighter f in Fighter.All)
+            if (f.GetComponent<PlayerBrain>() != null)
+                player = f;
+        if (player != null && AreaManager.Instance != null)
+            AreaManager.Instance.GoTo(afterVictory, afterVictory.SpawnPosition, player);
     }
 
     //a bobbing star over the freezer when it is lying somewhere, so it is never lost

@@ -1,0 +1,688 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e8de408facbd3a4592d19b751628e06, type: 3}
+  m_Name: 02 Temple Fight
+  m_EditorClassIdentifier: Assembly-CSharp::CutsceneAsset
+  title: The Gems fight
+  background: {fileID: -1571566032736510643, guid: 982d0cb473e693546900a403729c52b4, type: 3}
+  backgroundOffset: {x: 0, y: 7.2700005}
+  backgroundScale: 0.8
+  cameraSize: 3
+  cameraStart: {x: 0, y: 3.2}
+  backgroundColor: {r: 0.19, g: 0.1, b: 0.26, a: 1}
+  floorColor: {r: 0, g: 0, b: 0, a: 0}
+  floorHeight: 0.8
+  skippable: 1
+  pausePlayer: 0
+  actors:
+  - id: Pearl
+    displayName: Pearl
+    nameColor: {r: 0.62, g: 0.85, b: 0.97, a: 1}
+    animations: {fileID: 11400000, guid: cf3ac701f03a21946bd3c606d7f461aa, type: 2}
+    sprite: {fileID: 0}
+    start: {x: -1.2, y: 0.8}
+    facing: 1
+    scale: 1
+    visibleAtStart: 1
+    voiceOnly: 0
+    headHeight: 2
+  - id: Garnet
+    displayName: Garnet
+    nameColor: {r: 0.9, g: 0.35, b: 0.5, a: 1}
+    animations: {fileID: 11400000, guid: b96df2f288824dc4e8a6823190721545, type: 2}
+    sprite: {fileID: 0}
+    start: {x: 0.6, y: 0.8}
+    facing: 1
+    scale: 1
+    visibleAtStart: 1
+    voiceOnly: 0
+    headHeight: 2
+  - id: Amethyst
+    displayName: Amethyst
+    nameColor: {r: 0.78, g: 0.6, b: 0.95, a: 1}
+    animations: {fileID: 11400000, guid: d6fb80c7e4062a342b6feb1044b96555, type: 2}
+    sprite: {fileID: 0}
+    start: {x: -2.4, y: 0.8}
+    facing: 1
+    scale: 1
+    visibleAtStart: 1
+    voiceOnly: 0
+    headHeight: 1.4
+  - id: Steven
+    displayName: Steven
+    nameColor: {r: 0.97, g: 0.52, b: 0.68, a: 1}
+    animations: {fileID: 11400000, guid: 387611755a3ea584ebe633299680901c, type: 2}
+    sprite: {fileID: 0}
+    start: {x: -6.2, y: 0.8}
+    facing: 1
+    scale: 1
+    visibleAtStart: 0
+    voiceOnly: 0
+    headHeight: 1.1
+  - id: Bug1
+    displayName: 
+    nameColor: {r: 1, g: 1, b: 1, a: 1}
+    animations: {fileID: 11400000, guid: 7b2da70ce65bcb641bbaa1d9bec6e9fb, type: 2}
+    sprite: {fileID: 0}
+    start: {x: 2.6, y: 0.8}
+    facing: -1
+    scale: 1
+    visibleAtStart: 1
+    voiceOnly: 0
+    headHeight: 0.9
+  - id: Bug2
+    displayName: 
+    nameColor: {r: 1, g: 1, b: 1, a: 1}
+    animations: {fileID: 11400000, guid: 7b2da70ce65bcb641bbaa1d9bec6e9fb, type: 2}
+    sprite: {fileID: 0}
+    start: {x: 3.4, y: 0.8}
+    facing: -1
+    scale: 1
+    visibleAtStart: 0
+    voiceOnly: 0
+    headHeight: 0.9
+  - id: Bug3
+    displayName: 
+    nameColor: {r: 1, g: 1, b: 1, a: 1}
+    animations: {fileID: 11400000, guid: 7b2da70ce65bcb641bbaa1d9bec6e9fb, type: 2}
+    sprite: {fileID: 0}
+    start: {x: 4.2, y: 0.8}
+    facing: -1
+    scale: 1
+    visibleAtStart: 0
+    voiceOnly: 0
+    headHeight: 0.9
+  steps:
+  - kind: 8
+    actor: 
+    text: 
+    seconds: 0.6
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 0
+    choices: []
+    note: 
+  - kind: 2
+    actor: Pearl
+    text: 
+    seconds: 0.5
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Punch
+    facing: 1
+    wait: 0
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 2
+    actor: Amethyst
+    text: 
+    seconds: 0.5
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Punch
+    facing: 1
+    wait: 0
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 2
+    actor: Garnet
+    text: 
+    seconds: 0.5
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Punch
+    facing: 1
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 9
+    actor: 
+    text: 
+    seconds: 0
+    position: {x: 0.2, y: 1.4}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: puff
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 9
+    actor: 
+    text: 
+    seconds: 0.4
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: shake
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 2
+    actor: Pearl
+    text: 
+    seconds: 0.1
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Idle
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 2
+    actor: Amethyst
+    text: 
+    seconds: 0.5
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Punch
+    facing: 1
+    wait: 0
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 2
+    actor: Garnet
+    text: 
+    seconds: 0.6
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Block
+    facing: 1
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 9
+    actor: 
+    text: 
+    seconds: 0
+    position: {x: 1.6, y: 1.4}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: puff
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 5
+    actor: Steven
+    text: 
+    seconds: 0
+    position: {x: -6.2, y: 0.8}
+    atPosition: 1
+    size: 0
+    condition: 
+    animation: 
+    facing: 1
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 1
+    actor: Steven
+    text: 
+    seconds: 1.4
+    position: {x: -3.9, y: 0.8}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Guys?! What's going on in here?!
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 2
+    actor: Pearl
+    text: 
+    seconds: 0.1
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Idle
+    facing: -1
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Pearl
+    text: Steven! Stay back, it isn't safe!
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Amethyst
+    text: Little centipede things, dude! They won't stop coming!
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: Where are they all coming from?
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Garnet
+    text: There's a giant mother centipede near the temple. Her babies keep slipping
+      inside.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Pearl
+    text: We clear them out, and a minute later there are more.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 11
+    actor: 
+    text: What does Steven say?
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices:
+    - text: I want to help!
+      gotoLabel: help
+      setFlag: 
+    - text: What can I do?
+      gotoLabel: what
+      setFlag: 
+    note: 
+  - kind: 12
+    actor: 
+    text: 
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: help
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: I want to help! I'm not going to just stand here!
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Pearl
+    text: Steven, it's dangerous. You could get hurt!
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 13
+    actor: 
+    text: 
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: merge
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 12
+    actor: 
+    text: 
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: what
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: What can I do?
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Pearl
+    text: Honestly? Not much. It's too dangerous.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 12
+    actor: 
+    text: 
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: merge
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Garnet
+    text: Stay behind us. If one gets close, take a swing. The freezer's heavy enough
+      to stun one.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Amethyst
+    text: Uh, guys? Here come some more!
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 5
+    actor: Bug1
+    text: 
+    seconds: 0
+    position: {x: 5, y: 0.8}
+    atPosition: 1
+    size: 0
+    condition: 
+    animation: 
+    facing: -1
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 5
+    actor: Bug2
+    text: 
+    seconds: 0
+    position: {x: 6, y: 0.8}
+    atPosition: 1
+    size: 0
+    condition: 
+    animation: 
+    facing: -1
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 9
+    actor: 
+    text: 
+    seconds: 0.5
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: shake
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 2
+    actor: Garnet
+    text: 
+    seconds: 0.1
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: Idle
+    facing: 1
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Garnet
+    text: Here we go.
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 8
+    actor: 
+    text: 
+    seconds: 0.6
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
