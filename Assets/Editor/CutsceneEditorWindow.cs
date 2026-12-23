@@ -235,7 +235,10 @@ public class CutsceneEditorWindow : EditorWindow
             EditorGUILayout.BeginHorizontal();
             string head = (i + 1).ToString("00") + "  " + s.kind + "  " + Summary(s) + (s.wait ? "" : "  (together)");
             if (GUILayout.Button(head, open ? EditorStyles.boldLabel : EditorStyles.label))
-                selected = open ? -1 : i;
+                {
+                    selected = open ? -1 : i;
+                    DropTextState();
+                }
             if (GUILayout.Button("\u25B2", GUILayout.Width(24f)) && i > 0)
                 Swap(i, i - 1);
             if (GUILayout.Button("\u25BC", GUILayout.Width(24f)) && i < asset.steps.Count - 1)
@@ -286,10 +289,16 @@ public class CutsceneEditorWindow : EditorWindow
     //show (and write back) the text of whichever step used to be there. Dropping focus first stops that.
     void StructureChanged()
     {
-        GUI.FocusControl(null);
-        GUIUtility.keyboardControl = 0;
+        DropTextState();
         EditorUtility.SetDirty(asset);
         GUIUtility.ExitGUI();
+    }
+
+    static void DropTextState()
+    {
+        GUI.FocusControl(null);
+        GUIUtility.keyboardControl = 0;
+        EditorGUIUtility.editingTextField = false;
     }
 
     static CutsceneStep Clone(CutsceneStep s)
@@ -319,6 +328,13 @@ public class CutsceneEditorWindow : EditorWindow
 
     void DrawStepFields(CutsceneStep s)
     {
+        //Text boxes get their identity from how many controls came before them, so every step's box would share one identity
+        //and inherit the half-typed text of whichever step was open before. Burning a step-specific number of ids first
+        //gives each step's boxes an identity of their own.
+        int burn = (System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(s) & 0x7ff) + 1;
+        for (int b = 0; b < burn; b++)
+            GUIUtility.GetControlID(FocusType.Passive);
+
         s.kind = (StepKind)EditorGUILayout.EnumPopup("What happens", s.kind);
         switch (s.kind)
         {
@@ -471,8 +487,7 @@ public class CutsceneEditorWindow : EditorWindow
         int at = selected >= 0 && selected < asset.steps.Count ? selected + 1 : asset.steps.Count;
         asset.steps.Insert(at, step);
         selected = at;
-        GUI.FocusControl(null);
-        GUIUtility.keyboardControl = 0;
+        DropTextState();
         EditorUtility.SetDirty(asset);
     }
 
