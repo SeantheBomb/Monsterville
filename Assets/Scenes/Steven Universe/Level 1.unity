@@ -6152,6 +6152,7 @@ GameObject:
   - component: {fileID: 1661007473}
   - component: {fileID: 1661007472}
   - component: {fileID: 1661007474}
+  - component: {fileID: 1661007475}
   m_Layer: 0
   m_Name: Area_TempleInside
   m_TagString: Untagged
@@ -6216,6 +6217,22 @@ MonoBehaviour:
   max: {x: 17, y: 14}
   buildWalls: 0
   fallMargin: 3
+--- !u!114 &1661007475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1661007471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb79699675e831d4ab729a729f8e2427, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AreaOnWavesCleared
+  waves: {fileID: 1670243260}
+  destination: {fileID: 348836339}
+  destinationSpawn: {fileID: 0}
+  delay: 2.5
 --- !u!1 &1670243258
 GameObject:
   m_ObjectHideFlags: 0
