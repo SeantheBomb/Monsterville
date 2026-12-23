@@ -264,7 +264,90 @@ MonoBehaviour:
     note: 
   - kind: 0
     actor: Steven
-    text: "\u266B (Steven sings the Cookie Cat song) \u266B"
+    text: "\u266B Ohhhhhhhhhh \u266B"
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: "\u266B He's a frozen treat with an all-new taste\r\n'Cause he came to
+      this planet from outer space \u266B"
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: "\u266B A refugee of an interstellar war\r\nBut now he's at your local
+      grocery store \u266B"
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: "\u266B Cookie Cat, he's a pet for your tummy\r\nCookie Cat, he's super
+      duper yummy \u266B"
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: "\u266B Cookie Cat, he left his family behind \u266B\r\n"
+    seconds: 0
+    position: {x: 0, y: 0}
+    atPosition: 0
+    size: 0
+    condition: 
+    animation: 
+    facing: 0
+    wait: 1
+    label: 
+    flag: 
+    flagValue: 1
+    choices: []
+    note: 
+  - kind: 0
+    actor: Steven
+    text: "\u266B Coooooookie Caaaaaaaaaat \u266B Yeah!"
     seconds: 0
     position: {x: 0, y: 0}
     atPosition: 0
